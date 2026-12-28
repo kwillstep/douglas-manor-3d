@@ -28,14 +28,15 @@ function makeTerrain(){const pts=[];for(const h of ITEMS){if(h.id[0]=='C')contin
  pts.push([1890,842,7],[2064,722,8],[1735,940,14],[1556,1023,14],[1455,1149,9],[1338,1488,8],[1249,1725,12],[2226,399,14],[2265,155,14],[2279,-96,18],[2460,-287,20],[2450,-600,28]);
  const o=new Float32Array(TNX*TNY);for(let j=0;j<TNY;j++)for(let i=0;i<TNX;i++){const x=X0+i*TC,y=Y0+j*TC;let h=0,w=0;for(const p of pts){const d=((x-p[0])**2+(y-p[1])**2+140)**-1.6;h+=d*p[2];w+=d}o[j*TNX+i]=h/w}return o}
 const coarse=(x,y)=>{const a=clamp((x-X0)/TC,0,TNX-1.001),b=clamp((y-Y0)/TC,0,TNY-1.001),i=a|0,j=b|0,f=a-i,g=b-j,q=j*TNX+i;return(TERR[q]*(1-f)+TERR[q+1]*f)*(1-g)+(TERR[q+TNX]*(1-f)+TERR[q+TNX+1]*f)*g};
-const inLand=(x,y)=>inP(LAND,x,y),onDock=(x,y)=>x<-150&&x>-393&&y>541&&y<589&&inP(SH.dock,x,y),nearDock=(x,y)=>x<-136&&x>-200&&y>526&&y<604&&segD([...SH.dock,SH.dock[0]],x,y)<13;
+const inLand=(x,y)=>inP(LAND,x,y),onDock=(x,y)=>x<-150&&x>-393&&y>541&&y<589&&inP(SH.dock,x,y),// the two gangways and the floats they lead down to: walkable, with their own heights
+floatH=(x,y)=>{if(x>-395||x<-360){}if(x>-372.4&&x<-363.6&&y>462&&y<508.4)return 2.05;if(x>-388.4&&x<-377.6&&y>623.6&&y<668)return 2.05;for(const[a,b]of[[[-376,542],[-368,508]],[[-380,588],[-383,624]]]){const dx=b[0]-a[0],dy=b[1]-a[1],L=dx*dx+dy*dy,t=((x-a[0])*dx+(y-a[1])*dy)/L;if(t>-.03&&t<1.03&&Math.hypot(x-a[0]-dx*t,y-a[1]-dy*t)<1.75)return 7.3-5.1*clamp(t,0,1)}return null},nearDock=(x,y)=>x<-136&&x>-200&&y>526&&y<604&&segD([...SH.dock,SH.dock[0]],x,y)<13;
 function rawH(x,y){if(!inLand(x,y))return MARSH.some(m=>inP(m,x,y))?1.5:-4;
  if(y>-1047&&y<2384){const rx=roadX(y)-11,xs=lerpAt(WEST,y);if(x<rx){const h=coarse(Math.max(x,rx+11),y);return onDock(x,y)||nearDock(x,y)?6.3:7+(h-7)*sm((x-xs)/Math.max(6,rx-xs))}}
  let h=CLUB.ground(x,y,coarse(x,y));if(x>1000||y<-1000){const d=segD(REST,x,y);if(d<45)h=2.4+(h-2.4)*sm(d/45);h=MEM.ground(x,y,h)}
  if(x>1950&&y<-1500){const[u,v]=CU(x,y),e=Math.min(u+190,238-u,v+108,136-v);if(e>0){const w=sm(e/24);h=h*(1-w)+(gyCherry(u,v)+30)*w}}return BEECH.ground(x,y,RAIL.ground(x,y,h))}
 const tk=(i,j)=>i+','+j;
 function tileH(i,j){const k=tk(i,j);let t=tiles.get(k);if(!t)tiles.set(k,t={i,j,x:i*TS,y:j*TS});if(!t.h){const h=t.h=new Float32Array((HN+1)**2);for(let b=0;b<=HN;b++)for(let a=0;a<=HN;a++)h[b*(HN+1)+a]=rawH(t.x+a*HS_,t.y+b*HS_)}return t}
-function townY(x,y){if(onDock(x,y))return 7.2;const rh=RAIL.h(x,y)??BEECH.up(x,y);if(rh!=null)return rh;const i=Math.floor(x/TS),j=Math.floor(y/TS),h=tileH(i,j).h,a=(x-i*TS)/HS_,b=(y-j*TS)/HS_,p=Math.min(a|0,HN-1),q=Math.min(b|0,HN-1),f=a-p,g=b-q,k=q*(HN+1)+p;return(h[k]*(1-f)+h[k+1]*f)*(1-g)+(h[k+HN+1]*(1-f)+h[k+HN+2]*f)*g}
+function townY(x,y){if(onDock(x,y))return 7.2;if(x<-355&&x>-395){const f=floatH(x,y);if(f!=null)return f}const rh=RAIL.h(x,y)??BEECH.up(x,y);if(rh!=null)return rh;const i=Math.floor(x/TS),j=Math.floor(y/TS),h=tileH(i,j).h,a=(x-i*TS)/HS_,b=(y-j*TS)/HS_,p=Math.min(a|0,HN-1),q=Math.min(b|0,HN-1),f=a-p,g=b-q,k=q*(HN+1)+p;return(h[k]*(1-f)+h[k+1]*f)*(1-g)+(h[k+HN+1]*(1-f)+h[k+HN+2]*f)*g}
 gy=townY;
 
 // a line running beside a street; positive is the left side as the street is drawn
@@ -115,4 +116,4 @@ let FT=null;farTrees.q=new THREE.Color();function farTrees(c){const L=c.trees;if
 // ---- what is solid ----
 const eachCell=(x,y,f)=>{const a=Math.floor(x/CS),b=Math.floor(y/CS);for(let i=-1;i<2;i++)for(let j=-1;j<2;j++){const c=cells.get((a+i)+','+(b+j));if(c&&f(c))return true}return false};
 const solidAt=(x,y,r,z)=>{let hit=null;eachCell(x,y,c=>{for(const o of c.bl){if(o.tr&&z!=null){let q=o.tr;if(o.cone){const f=(z-o.cone[0])/o.cone[1];if(f>=-.04)q=Math.max(q*(1-f),(1-f)*o.cone[2]*.85+.3)}if(z<o.top&&Math.hypot(x-o.x,y-o.y)<q+r){hit=o;hit.q=q;return true}continue}const C=Math.cos(o.a),S=Math.sin(o.a),dx=x-o.x,dy=y-o.y,u=dx*C+dy*S,v=-dx*S+dy*C;if(u>o.x0-r&&u<o.x1+r&&v>o.b0-r&&v<o.b1+r&&(z==null||z<(o.top??1e9))){hit=o;return true}}});return hit};
-const blocked=(x,y)=>!(onDock(x,y)||inLand(x,y)&&(y<-1047||y>2384||x>lerpAt(WEST,y)+2))||y<-3290||RAIL.blockedAt(x,y)||!!solidAt(x,y,1.3);
+const blocked=(x,y)=>!(onDock(x,y)||floatH(x,y)!=null||inLand(x,y)&&(y<-1047||y>2384||x>lerpAt(WEST,y)+2))||y<-3290||RAIL.blockedAt(x,y)||!!solidAt(x,y,1.3);
