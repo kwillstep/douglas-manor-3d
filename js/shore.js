@@ -173,7 +173,7 @@ function shoreRoad(){
  for(let x=-195;x>-362;x-=14)for(const y of[555.4-(x+199)*.0357,563.8-(x+191)*.04])limb('bark',V(x,-6,-y),V(x,7,-y),.5,.45,7);
  const wl=[];for(let i=1;i<SH.shore.length;i++){const[a,b]=[SH.shore[i-1],SH.shore[i]],near=DOCK.near(...a)||DOCK.near(...b),n=near?12:1;for(let k=0;k<n;k++){const p=[a[0]+(b[0]-a[0])*k/n,a[1]+(b[1]-a[1])*k/n],q=[a[0]+(b[0]-a[0])*(k+1)/n,a[1]+(b[1]-a[1])*(k+1)/n];if(!(near&&inP(SH.dock,(p[0]+q[0])/2,(p[1]+q[1])/2)))wl.push([p,q])}}for(const[A,B]of wl){face('stone',V(A[0]-.6,-3,-A[1]),V(B[0]-.6,-3,-B[1]),V(B[0]-.6,7.7,-B[1]),V(A[0]-.6,7.7,-A[1]));face('conc',V(A[0]-.8,7.7,-A[1]),V(B[0]-.8,7.7,-B[1]),V(B[0]+1.6,7.7,-B[1]),V(A[0]+1.6,7.7,-A[1]));face('stone',V(A[0]+1.6,4,-A[1]),V(B[0]+1.6,4,-B[1]),V(B[0]+1.6,7.7,-B[1]),V(A[0]+1.6,7.7,-A[1]))}
  });
- prop(478,97,()=>{const h=HS.at(-1),[a,b]=ax(h,2,-80);for(const s of[-1,1])limb('trim',V(a+s*1.84,gy(a,b)-1,-b+s*3.9),V(a+s*1.84,gy(a,b)+4.6,-b+s*3.9),.3,.3,6);const[p,q]=ax(h,48,-30);limb('trim',V(p,gy(p,q)-1,-q),V(p,gy(p,q)+44,-q),.35,.15,8)});
+ prop(478,97,()=>{const h=HS.at(-1),[a,b]=ax(h,2,-80);for(const s of[-1,1])limb('trim',V(a+s*1.84,gy(a,b)-1,-b+s*3.9),V(a+s*1.84,gy(a,b)+4.6,-b+s*3.9),.3,.3,6);const[p,q]=offRoad(...offPath(...ax(h,48,-30),8),8);limb('trim',V(p,gy(p,q)-1,-q),V(p,gy(p,q)+44,-q),.35,.15,8)});
  SH.sign=(()=>{const h=HS.at(-1);return ax(h,2,-80)})();
 }
 shoreRoad();

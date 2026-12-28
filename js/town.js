@@ -16,6 +16,8 @@ const nearRoad=(x,y,r=1e9)=>{let b=[r];const seen=new Set();for(let i=-1;i<2;i++
 
 // move a spot straight away from the nearest street until it is m feet clear of the pavement
 const offRoad=(x,y,m)=>{for(let k=0;k<4;k++){const q=nearRoad(x,y,200),need=(q[3]||22)/2+m;if(q[1]==null||q[0]>=need)break;let dx=x-q[1],dy=y-q[2],d=Math.hypot(dx,dy);if(d<.01){dx=1;dy=0;d=1}x=q[1]+dx/d*(need+.2);y=q[2]+dy/d*(need+.2)}return[x,y]};
+// the same for driveways and wide walks
+const offPath=(x,y,m)=>{for(let k=0;k<4;k++){let b=null;for(const[,w,l]of PATHS){if(w<7)continue;for(let i=1;i<l.length;i++){const[a,e]=l[i-1],[d,f]=l[i];if(Math.min(Math.abs(a-x),Math.abs(d-x))>260||Math.min(Math.abs(e-y),Math.abs(f-y))>260)continue;const L=(d-a)**2+(f-e)**2,t=L?clamp(((x-a)*(d-a)+(y-e)*(f-e))/L,0,1):0,X=a+t*(d-a),Y=e+t*(f-e),q=Math.hypot(x-X,y-Y)-w/2;if(!b||q<b[0])b=[q,X,Y,w]}}if(!b||b[0]>=m)break;let dx=x-b[1],dy=y-b[2],d=Math.hypot(dx,dy);if(d<.01){dx=1;dy=0;d=1}const need=b[3]/2+m+.2;x=b[1]+dx/d*need;y=b[2]+dy/d*need}return[x,y]};
 // ---- terrain: a coarse grid worked out ahead of time, shaped at the shore ----
 const TC=25,TNX=Math.ceil((X1-X0)/TC)+2,TNY=Math.ceil((Y1-Y0)/TC)+2;let TERR=null;
 const decode=()=>{const b=atob(TERRAIN),n=b.length/2;TERR=new Float32Array(n);for(let i=0;i<n;i++)TERR[i]=(b.charCodeAt(2*i)|b.charCodeAt(2*i+1)<<8)/100-20};
@@ -76,7 +78,7 @@ function setup(){WEST=L2(CITY.west);LAND=[...WEST,...L2(CITY.south),...L2(CITY.e
  // and south of Cherry Street, down to the station: thick woods by the marsh to the west, yards up the hill
  for(let i=0,n=0;i<9000&&n<620;i++){const x=rr(-300,2620),y=rr(-3320,-2120);if(x<520||R()<.5)n+=plant(x,y,25,rr(34,62),rr(.7,1.5),R()<.2,9.4)}
  // trees set out by hand (club, dock, field) are nudged back if they ended up at the very edge of a street
- for(const c of cells.values())for(const t of c.trees){const q=nearRoad(t[0],t[1],60);if(q[1]!=null&&q[0]<(q[3]||22)/2+5){const[x,y]=offRoad(t[0],t[1],5.5);t[0]=x;t[1]=y}}
+ for(const c of cells.values())for(const t of c.trees){const q=nearRoad(t[0],t[1],60);if(q[1]!=null&&q[0]<(q[3]||22)/2+5){const[x,y]=offRoad(t[0],t[1],5.5);t[0]=x;t[1]=y}const[px,py]=offPath(t[0],t[1],3);if(px!=t[0]||py!=t[1]){t[0]=px;t[1]=py}}
 }
 
 // ---- detail cells, built a few milliseconds at a time ----
