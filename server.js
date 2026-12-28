@@ -188,7 +188,7 @@ function handle(c, m) {
 const BOARDS = {
   darts: [['dr', 'dg', 'dw', 'db'], ['dr', 'dg', 'dw', 'db']], chess: [['cr', 'cg', 'cw', 'cb'], ['cr', 'cg', 'cw', 'cb']],
   words: [['wr', 'wg', 'ww', 'wb', 'wh'], ['wr', 'wg', 'ww', 'wb', 'wh']], tennis: [['tnr', 'tng', 'tw', 'tp', 'tl'], ['tnr', 'tng', 'tw', 'tp', 'tl']],
-  sailing: [['sail', 'rg', 'rp', 'rw'], ['sail', 'rg', 'rp', 'rw']], eggs: [['sp', 'ca'], ['splats', 'caught']],
+  sailing: [['sail', 'rg', 'rp', 'rw'], ['sail', 'rg', 'rp', 'rw']], eggs: [['sp', 'ca'], ['splats', 'caught']], dibble: [['dds', 'ddg', 'ddb'], ['dds', 'ddg', 'ddb']],
 };
 const put = (p, v) => { if (v === undefined) docs.delete(p); else docs.set(p, v); dirty = true; changed(p, p.split('/'), v); };
 // after the owner changes a player's saved data, that player's device drops its own copy and loads the server's
