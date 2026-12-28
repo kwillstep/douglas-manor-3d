@@ -77,7 +77,7 @@ function grosvenor(){
    {const[u,v]=P(36,-15),y=gy(u,v),b0=V(u,y-.4,-v),tops=[];for(const[dx,dz,h]of[[-2.2,-1,7.5],[1.8,-1.6,8.5],[.4,2.2,8],[-1,1.4,9.5]]){const e=V(u+dx*1.7,y+h,-v+dz*1.7);limb('bark',b0.clone().add(V(dx*.25,0,dz*.25)),e,.55,.26,6);tops.push(e)}for(const e of tops)blob('leafD',e.x,e.y+1.5,e.z,5,2.5,5,8);blob('leafD',u,y+12.3,-v,6.4,3,6.4,9);blob('leafD',u-4.6,y+8.4,-v+3,3.6,2,3.6,7);blob('leafD',u+5,y+8.1,-v-2.6,3.8,2,3.8,7)}
    for(const[x,b,r]of[[31,-11,1.5],[33.3,-9.5,1.1],[29.6,-9,.8]]){const[u,v]=P(x,b);blob('rock',u,gy(u,v)+r*.4,-v,r*1.25,r*.7,r,7)}
    for(let b=-30;b<18;b+=1.7){const[u,v]=P(56.5,b);blob('hedge',u,gy(u,v)+1.5,-v,1.4,1.7,1.4,7)}
-   {const[u,v]=P(2,-41);tree(u,v,46,1.35,5)}
+   {const[u,v]=offRoad(...P(2,-41),6);tree(u,v,46,1.35,5)}
    const R=new THREE.Matrix4().makeRotationY(H.a),at=(x,b)=>{const[u,v]=P(x,b);T=R.clone().setPosition(u,gy(u,v),-v)};
    for(let k=0;k<7;k++){at(21.8,-11-k*4.6);box('bk',-2.7,2.7,-1.5,.34,-.5,.5);box('conc',-2.1,2.1,.34,.42,-.7,.9)}
    for(let k=0;k<6;k++){at(-3.5,-11-k*5.2);box('bk',-1.6,1.6,-1.5,.3,-.45,.45);box('conc',-1.1,1.1,.3,.37,-.6,.8)}
