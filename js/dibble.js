@@ -1,26 +1,26 @@
 // ---------- Dibble Dabble on the north float: the Dibble Queen dives with the stick, lets it go under water, and everyone races for it when it pops up ----------
 // Five sticks a game. Spot the stick when it surfaces and tap it to shout "Dibble Dabble!", then tap fast to swim. Whoever grabs it keeps it.
 const DD={at:[-383,655],q:[-380.6,661.5],bd:[-383,666.6],on:false,kids:['Skip','Bunny','Mack'],col:['#e9c46a','#e76f51','#4f9bd9','#7fbf6a']};
-const ddRows=()=>allRows().filter(r=>r.dds>0).sort((a,b)=>b.dds-a.dds||b.ddb-a.ddb||a.ddg-b.ddg);
+const ddRows=()=>allRows().filter(r=>r.dds>0).sort((a,b)=>b.ddw-a.ddw||b.dds-a.dds||b.ddb-a.ddb||a.ddg-b.ddg);
 // the Queen and her little board, built once the town is up
 function ddBuild(){if(DD.built||typeof sc=='undefined'||typeof person!='function')return;DD.built=1;
  const o=avGet(avFrom('Dibble Queen'));o.sex=1;o.beard=0;o.hat=11;o.hair=7;o.hairc=3;o.age=1;const q=person(avSet(o)),z=2.05;q.position.set(DD.q[0],z,-DD.q[1]);q.rotation.y=Math.atan2(DD.at[0]-DD.q[0],-(DD.at[1]-DD.q[1]))+Math.PI;sc.add(q);DD.queen=q;
  const k=document.createElement('canvas');k.width=512;k.height=384;const tex=new THREE.CanvasTexture(k);tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=8;
  const g=new THREE.Group(),wood=new THREE.MeshLambertMaterial({color:'#1b3324'}),m=new THREE.Mesh(new THREE.PlaneGeometry(3.6,2.7),new THREE.MeshBasicMaterial({map:tex,toneMapped:false})),back=new THREE.Mesh(new THREE.BoxGeometry(3.9,3,.16),wood);m.position.set(0,4.6,.1);back.position.set(0,4.6,0);g.add(back,m);
  for(const x of[-1.6,1.6]){const p=new THREE.Mesh(new THREE.BoxGeometry(.22,6,.22),wood);p.position.set(x,3,-.15);g.add(p)}g.position.set(DD.bd[0],z,-DD.bd[1]);sc.add(g);DD.board={g:k.getContext('2d'),tex,sig:''};ddPaint()}
-function ddPaint(){const B=DD.board;if(!B)return;const R=ddRows().slice(0,5),sig=JSON.stringify(R.map(r=>[r.n,r.dds,r.ddb]));if(sig===B.sig)return;B.sig=sig;const g=B.g,w=512,h=384;
+function ddPaint(){const B=DD.board;if(!B)return;const R=ddRows().slice(0,5),sig=JSON.stringify(R.map(r=>[r.n,r.ddw,r.dds,r.ddb]));if(sig===B.sig)return;B.sig=sig;const g=B.g,w=512,h=384;
  g.fillStyle='#17402b';g.fillRect(0,0,w,h);g.strokeStyle='#e9e2c6';g.lineWidth=6;g.strokeRect(9,9,w-18,h-18);g.fillStyle='#f4ecd2';g.textAlign='center';g.textBaseline='middle';g.font='700 46px Georgia,serif';g.fillText('DIBBLE DABBLE',w/2,50,w-50);
- g.font='600 21px Georgia,serif';g.fillStyle='#e9c46a';g.textAlign='left';g.fillText('PLAYER',34,98);g.textAlign='right';g.fillText('STICKS',w-130,98);g.fillText('BEST',w-34,98);g.fillStyle='#e9e2c6';g.fillRect(28,114,w-56,3);
+ g.font='600 21px Georgia,serif';g.fillStyle='#e9c46a';g.textAlign='left';g.fillText('PLAYER',34,98);g.textAlign='right';g.fillText('WINS',w-236,98);g.fillText('STICKS',w-126,98);g.fillText('BEST',w-34,98);g.fillStyle='#e9e2c6';g.fillRect(28,114,w-56,3);
  if(!R.length){g.fillStyle='#f4ecd2';g.textAlign='center';g.font='italic 28px Georgia,serif';g.fillText('No sticks grabbed yet',w/2,200);g.fillText('Ask the Dibble Queen',w/2,244)}
- R.forEach((r,i)=>{const y=150+i*46;g.fillStyle=r.me?'#ffe08a':'#f4ecd2';g.font='600 30px Georgia,serif';g.textAlign='left';g.fillText(`${i+1}  ${r.n}`,34,y,w-250);g.textAlign='right';g.font='700 32px "Courier New",monospace';g.fillText(r.dds,w-130,y);g.fillText(r.ddb+'/5',w-34,y)});B.tex.needsUpdate=true}
+ R.forEach((r,i)=>{const y=150+i*46;g.fillStyle=r.me?'#ffe08a':'#f4ecd2';g.font='600 30px Georgia,serif';g.textAlign='left';g.fillText(`${i+1}  ${r.n}`,34,y,w-330);g.textAlign='right';g.font='700 32px "Courier New",monospace';g.fillText(r.ddw,w-236,y);g.fillText(r.dds,w-126,y);g.fillText(r.ddb+'/5',w-34,y)});B.tex.needsUpdate=true}
 function ddTick(){ddBuild();if(!DD.built)return;const e=$('ddb');if(!e)return;let ok=false;try{ok=!DD.on&&Math.hypot(me.u-DD.at[0],me.v-DD.at[1])<24&&floatH(me.u,me.v)!=null&&!up&&!GM.on&&!TN.on&&!SL.on&&!F.on&&!CART.on&&sheet.hidden}catch{}if(e.hidden==ok)e.hidden=!ok;
  const t=Date.now();if(t-(ddTick.p||0)>4000){ddTick.p=t;ddPaint()}if(DD.queen&&!DD.on)DD.queen.rotation.y=Math.atan2(me.u-DD.q[0],-(me.v-DD.q[1]))+Math.PI}
 function openDibble(){if(!ME.p)return signUp(true);const b=openSheet('dd','Dibble Dabble'),p=ME.p;
  b.append(el('p','','The Dibble Queen dives off the float with the dibble, a popsicle stick, and lets it go under water. Watch for it to pop up.'));
  const ul=el('ul','s');for(const x of['Tap the stick the moment you see it to shout “Dibble Dabble!” and get a head start.','Then tap fast to swim. First one to the stick keeps it.','Tap empty water and you are stuck treading for a moment.','Five sticks a game, against Skip, Bunny and Mack.'])ul.append(el('li','',x));b.append(ul);
  const go=el('button','go','Play Dibble Dabble');go.onclick=()=>{closeSheet();ddStart()};b.append(go);
- b.append(el('h3','','Dibble Dabble leaderboard'));lbTable(b,['','Player','Sticks','Best game','Games'],ddRows().slice(0,12).map(r=>({me:r.me,c:[r.n,r.dds,r.ddb+' of 5',r.ddg]})),'Nobody has grabbed a stick yet.');
- if(p.ddg)b.append(el('p','s',`You have grabbed ${p.dds} stick${p.dds==1?'':'s'} in ${p.ddg} game${p.ddg==1?'':'s'}.`));own(b)}
+ b.append(el('h3','','Dibble Dabble leaderboard'));lbTable(b,['','Player','Wins','Sticks','Best game','Games'],ddRows().slice(0,12).map(r=>({me:r.me,c:[r.n,r.ddw,r.dds,r.ddb+' of 5',r.ddg]})),'Nobody has grabbed a stick yet.');
+ if(p.ddg)b.append(el('p','s',`You have won ${p.ddw|0} of ${p.ddg} game${p.ddg==1?'':'s'} and grabbed ${p.dds} stick${p.dds==1?'':'s'}.`));own(b)}
 // ----- the game itself, drawn on its own canvas over the town -----
 function ddStart(){if(DD.on||!ME.p)return;window.MANOR_EV?.('dibble');const A=$('app'),box=el('div');box.id='ddg';const cv=document.createElement('canvas'),lv=el('button','','Leave');lv.id='ddl';box.append(cv,lv);A.append(box);
  const S=DD.S={box,cv,g:cv.getContext('2d'),rnd:0,got:[0,0,0,0],ph:'intro',t:0,T:performance.now(),lock:0,msg:'',sw:[],st:null,rip:[],taps:0};DD.on=true;$('ddb').hidden=true;
@@ -45,7 +45,7 @@ function ddStep(dt0){const S=DD.S;if(!S)return;const D=ddDim(),now=performance.n
  else if(S.ph=='got'&&S.t>2){if(S.rnd>=5)ddOver();else ddRound()}
  ddDraw(D)}
 function ddOver(){const S=DD.S,p=ME.p,n=S.got[1];S.ph='over';S.t=0;p.dds=(p.dds||0)+n;p.ddg=(p.ddg||0)+1;p.ddb=Math.max(p.ddb||0,n);saveLocal();pushCloud();if(typeof pushCard=='function')pushCard();DD.board&&(DD.board.sig='');ddPaint();
- const best=Math.max(...S.got);S.msg=n==best&&S.got.filter(x=>x==best).length==1?`You win with ${n} of 5!`:n==best?`A tie at the top: you got ${n} of 5.`:`You got ${n} of 5.`}
+ const best=Math.max(...S.got),won=n==best&&S.got.filter(x=>x==best).length==1;if(won){p.ddw=(p.ddw|0)+1;saveLocal();pushCloud();if(typeof pushCard=='function')pushCard();DD.board&&(DD.board.sig='');ddPaint()}S.msg=won?`You win with ${n} of 5!`:n==best?`A tie at the top: you got ${n} of 5.`:`You got ${n} of 5.`}
 function ddDraw(D){const S=DD.S,{w,h,d,fy}=D,cv=S.cv,pr=Math.min(2,devicePixelRatio||1);if(cv.width!=Math.round(w*pr)||cv.height!=Math.round(h*pr)){cv.width=Math.round(w*pr);cv.height=Math.round(h*pr);cv.style.width=w+'px';cv.style.height=h+'px'}const g=S.g,T=performance.now()/1000;g.setTransform(pr,0,0,pr,0,0);
  // water, with moving glints so the stick is not the only thing catching the eye
  const gr=g.createLinearGradient(0,0,0,fy);gr.addColorStop(0,'#3f7f9d');gr.addColorStop(1,'#2f6c8c');g.fillStyle=gr;g.fillRect(0,0,w,h);
