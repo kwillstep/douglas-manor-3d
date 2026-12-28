@@ -67,14 +67,20 @@ function auth(c, m) {
     const low = String(m.h || '').trim().toLowerCase().replace(/\s+/g, '_'), now = Date.now(), f = fails.get(low) || [0, 0];
     if (now - (c.la || 0) < 1500 || f[1] > now) return r({ err: 'resource_exhausted' });
     c.la = now;
-    const hd = split('handles/' + low) ? docs.get('handles/' + low) : null, uid = hd && hd.by, a = uid && authDb[uid];
+    // the handle's own record first, then any player card that carries the same handle (older players can have a card the handle record does not point at)
+    const hd = split('handles/' + low) ? docs.get('handles/' + low) : null, cand = new Set();
+    if (hd && hd.by) cand.add(hd.by);
+    for (const id of cardIds()) { const v = docs.get('cards/' + id); if (v && String(v.h || '').trim().toLowerCase().replace(/\s+/g, '_') === low) cand.add(id); }
+    const list = [...cand].filter(u => authDb[u]);
     const bad = () => { f[0]++; if (f[0] >= 8) { f[0] = 0; f[1] = now + 15 * 60000; } fails.set(low, f); if (fails.size > 5000) fails.clear(); r({ err: 'permission_denied' }); };
-    if (!a || !okPw(m.pw)) return bad();
-    return hashPw(m.pw, a.salt).then(h => {
-      if (h.length !== a.hash.length || !crypto.timingSafeEqual(Buffer.from(h), Buffer.from(a.hash))) return bad();
-      if (bans[uid]) return r({ err: 'permission_denied' });
-      fails.delete(low); const L = crypto.randomBytes(24).toString('hex'); links[sha(L)] = uid; dirty = true; r({ data: { link: L } });
-    }, () => r({ err: 'internal' }));
+    if (!list.length || !okPw(m.pw)) return bad();
+    return (async () => {
+      for (const uid of list) { const a = authDb[uid], h = await hashPw(m.pw, a.salt);
+        if (h.length !== a.hash.length || !crypto.timingSafeEqual(Buffer.from(h), Buffer.from(a.hash))) continue;
+        if (bans[uid]) return r({ err: 'permission_denied' });
+        fails.delete(low); const L = crypto.randomBytes(24).toString('hex'); links[sha(L)] = uid; dirty = true; return r({ data: { link: L } }); }
+      bad();
+    })().catch(() => r({ err: 'internal' }));
   }
   r({ err: 'invalid_argument' });
 }
