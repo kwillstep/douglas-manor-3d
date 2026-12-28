@@ -31,7 +31,7 @@ const coarse=(x,y)=>{const a=clamp((x-X0)/TC,0,TNX-1.001),b=clamp((y-Y0)/TC,0,TN
 const inLand=(x,y)=>inP(LAND,x,y),onDock=(x,y)=>x<-150&&x>-393&&y>541&&y<589&&inP(SH.dock,x,y),// the two gangways and the floats they lead down to: walkable, with their own heights
 floatH=(x,y)=>{if(x>-395||x<-360){}if(x>-372.4&&x<-363.6&&y>462&&y<508.4)return 2.05;if(x>-388.4&&x<-377.6&&y>623.6&&y<668)return 2.05;for(const[a,b]of[[[-376,542],[-368,508]],[[-380,588],[-383,624]]]){const dx=b[0]-a[0],dy=b[1]-a[1],L=dx*dx+dy*dy,t=((x-a[0])*dx+(y-a[1])*dy)/L;if(t>-.03&&t<1.03&&Math.hypot(x-a[0]-dx*t,y-a[1]-dy*t)<1.75)return 7.3-5.1*clamp(t,0,1)}return null},nearDock=(x,y)=>x<-136&&x>-200&&y>526&&y<604&&segD([...SH.dock,SH.dock[0]],x,y)<13;
 function rawH(x,y){if(!inLand(x,y))return MARSH.some(m=>inP(m,x,y))?1.5:-4;
- if(y>-1047&&y<2384){const rx=roadX(y)-11,xs=lerpAt(WEST,y);if(x<rx){const h=coarse(Math.max(x,rx+11),y);return onDock(x,y)||nearDock(x,y)?6.3:7+(h-7)*sm((x-xs)/Math.max(6,rx-xs))}}
+ if(y>-1047&&y<2384){const rx=roadX(y)-11,xs=lerpAt(WEST,y);if(x<rx){const h=coarse(Math.max(x,rx+11),y);return onDock(x,y)?6.3:nearDock(x,y)?7.16:7+(h-7)*sm((x-xs)/Math.max(6,rx-xs))}}
  let h=CLUB.ground(x,y,coarse(x,y));if(x>1000||y<-1000){const d=segD(REST,x,y);if(d<45)h=2.4+(h-2.4)*sm(d/45);h=MEM.ground(x,y,h)}
  if(x>1950&&y<-1500){const[u,v]=CU(x,y),e=Math.min(u+190,238-u,v+108,136-v);if(e>0){const w=sm(e/24);h=h*(1-w)+(gyCherry(u,v)+30)*w}}return BEECH.ground(x,y,RAIL.ground(x,y,h))}
 const tk=(i,j)=>i+','+j;
