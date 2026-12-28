@@ -1,0 +1,9 @@
+{
+  "name": "meta-manor",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Meta Manor: a walkable 3D Douglas Manor, with its own server for the live room and saved data",
+  "scripts": { "start": "node server.js" },
+  "engines": { "node": ">=20" },
+  "dependencies": { "ws": "^8.18.0" }
+}

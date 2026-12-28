@@ -1,0 +1,19 @@
+# Render reads this file to set the server up: one always-on web service with a small disk for saved data.
+services:
+  - type: web
+    name: meta-manor
+    runtime: node
+    plan: starter
+    buildCommand: npm install
+    startCommand: node server.js
+    healthCheckPath: /healthz
+    autoDeploy: true
+    envVars:
+      - key: DATA_DIR
+        value: /var/data
+      - key: OWNER_KEY
+        generateValue: true
+    disk:
+      name: manor-data
+      mountPath: /var/data
+      sizeGB: 1
