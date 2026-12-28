@@ -234,15 +234,17 @@ function admin(c, m) {
 
 // ---------- the game's files ----------
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8' };
-const page = () => fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8').replace(/<html\b/, '<html data-host="meta-manor-host"');
+// link previews (iMessage, WhatsApp and the like) need the picture's full address, so it is filled in from the address the page was asked for
+const page = host => fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8').replace(/<html\b/, '<html data-host="meta-manor-host"').replace(/content="og\.jpg"/g, /^[A-Za-z0-9.:-]{1,100}$/.test(host || '') ? `content="https://${host}/og.jpg"` : 'content="/og.jpg"');
 const server = http.createServer((req, res) => {
   let u; try { u = new URL(req.url, 'http://x').pathname; } catch { res.writeHead(400); return res.end(); }
   if (req.method !== 'GET' && req.method !== 'HEAD') { res.writeHead(405); return res.end(); }
   if (u === '/healthz') { res.writeHead(200, { 'content-type': 'text/plain' }); return res.end('ok'); }
   if (u === '/' || u === '/index.html') {
-    let body; try { body = page(); } catch { res.writeHead(500); return res.end(); }
+    let body; try { body = page(req.headers.host); } catch { res.writeHead(500); return res.end(); }
     res.writeHead(200, { 'content-type': TYPES['.html'], 'cache-control': 'no-cache' }); return res.end(req.method === 'HEAD' ? undefined : body);
   }
+  if (u === '/og.jpg') return fs.readFile(path.join(ROOT, 'og.jpg'), (e, body) => { if (e) { res.writeHead(404); return res.end(); } res.writeHead(200, { 'content-type': 'image/jpeg', 'cache-control': 'public, max-age=3600' }); res.end(req.method === 'HEAD' ? undefined : body); });
   const m = /^\/js\/([A-Za-z0-9_-]+\.js)$/.exec(u);
   if (!m) { res.writeHead(404, { 'content-type': 'text/plain' }); return res.end('Not found'); }
   fs.readFile(path.join(ROOT, 'js', m[1]), (e, body) => {

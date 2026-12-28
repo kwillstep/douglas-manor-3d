@@ -1,5 +1,5 @@
 // ---------- the home screen: the club in the background, with Sign up, Log in and Invite a friend ----------
-const HOME={on:false,go:false,ready:false,url:window.MANOR_HOSTED?location.origin+location.pathname:'https://claude.ai/artifact/WhmGhhfHM8xnkJQmTp938p'};
+const HOME={on:false,go:false,ready:false,url:window.MANOR_HOSTED?location.origin+location.pathname:'https://meta-manor.onrender.com/'};
 const clubPt=(X,B)=>{const h=BYID.SClub;return[h.x+Math.cos(h.a)*X-Math.sin(h.a)*B,h.y+Math.sin(h.a)*X+Math.cos(h.a)*B]};
 function homeOpen(){if(!window.BYID||!BYID.SClub)return;HOME.on=true;HOME.go=false;document.body.classList.add('home');$('home').hidden=false;homeLabels()}
 function homeLabels(){const p=ME.p;$('hli').textContent=p?`Log in as ${p.handle}`:'Log in';$('hst').textContent=p?'':HOME.ready?'New here? Sign up, or just explore without an account.':'Looking for your player…'}
