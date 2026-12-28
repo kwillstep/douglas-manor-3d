@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<title>Douglas Manor in 3D</title>
+<meta name="claude:search" content="A walkable 3D model of the whole of Douglas Manor, Queens, as one town: every street, hill and shoreline, with houses on Shore Road, Grosvenor Street, Warwick Avenue, Richmond Road, Beverly Road, Manor Road, Hollywood Avenue and Cherry Street in full detail and the rest as plain blocks. Played in landscape: left thumb walks, right thumb looks, throws, dodges, ducks and locks on, or use the keyboard; jump to any address, see a map view, see other players live, join timed egg fights with scores, cartons and practice neighbors, taze burglars breaking into parked cars to win scoped or automatic egg launchers, and find hidden shells, acorns and cherries. Similar to a first-person street explorer with a food fight.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sorts+Mill+Goudy&family=Cabin:wght@400;600&display=swap">
+<style>
+:root{color-scheme:light;--ink:#1d2a22;--paper:#f7f3e6;--red:#a81f2d;--gold:#e9c987;--L:max(18px,env(safe-area-inset-left));--R:max(18px,env(safe-area-inset-right));--T:max(12px,env(safe-area-inset-top));--B:max(14px,env(safe-area-inset-bottom))}
+body.rot{--L:max(18px,env(safe-area-inset-top));--R:max(18px,env(safe-area-inset-bottom));--T:max(12px,env(safe-area-inset-right));--B:max(14px,env(safe-area-inset-left))}
+body.rot2{--L:max(18px,env(safe-area-inset-bottom));--R:max(18px,env(safe-area-inset-top));--T:max(12px,env(safe-area-inset-left));--B:max(14px,env(safe-area-inset-right))}
+*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:#b9cfdd;color:var(--ink);font:16px/1.35 Cabin,system-ui,sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
+#root{position:fixed;inset:0;overflow:hidden;touch-action:none}
+#app{position:absolute;left:0;top:0;width:100%;height:100%;transform-origin:0 0;overflow:hidden}
+canvas#c{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
+[hidden]{display:none!important}
+button{font:600 15px Cabin,system-ui,sans-serif;color:var(--paper);background:#23402f;border:0;border-radius:6px;min-height:44px;padding:0 14px;cursor:pointer}
+button:focus-visible{outline:3px solid #fff}
+#hud{position:absolute;left:var(--L);top:var(--T);max-width:min(290px,34%);pointer-events:none;color:#fff;background:#14211ab8;border-left:3px solid var(--gold);border-radius:3px 6px 6px 3px;padding:7px 14px 8px 12px}
+h1{font:400 21px/1.1 "Sorts Mill Goudy",Georgia,serif;margin:0 0 2px}
+#info{margin:0;font-size:13.5px}#info b{font-weight:600}
+#cnt{margin-top:4px;font-weight:600;font-size:14px;color:#ffdf9a}
+#btns{position:absolute;right:var(--R);top:var(--T);display:flex;gap:6px}
+#btns button{min-height:44px;padding:0 11px;font-size:14px;background:#14211ab8;border:1px solid #f7f3e640}
+#fl{display:none}.rot #fl,.rot2 #fl{display:grid;place-items:center;width:44px;padding:0!important}#fl svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#btns #bf{background:var(--gold);color:var(--ink);border-color:var(--gold)}.fight #btns #bf{background:#14211ab8;color:var(--paper);border-color:#f7f3e640}.fight #bh,.fight #bs{display:none}
+.act{position:absolute;padding:0;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;touch-action:none;color:#fbf7ea;background:#14211a99;border:2px solid #f7f3e6a6;box-shadow:inset 0 0 0 3px #14211a4d;font-size:12.5px;line-height:1;text-shadow:0 1px 2px #0008}
+.act svg{width:46%;height:46%;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}.act .f{fill:currentColor;stroke:none}
+.act:active{transform:scale(.93)}.act.on{border-color:var(--gold);color:var(--gold);background:#14211ad9}
+#egg{right:calc(var(--R) + 8px);bottom:calc(var(--B) + 6px);width:94px;height:94px;border-color:var(--gold);border-width:3px;font-size:14px;background:#6b4a14b3}
+#egg .t,#egg .g{display:none}#egg.tz{background:#1f5f9fd9;border-color:#bfe6ff}#egg.tz .e,#egg.tz .g{display:none}#egg.tz .t{display:block}#egg.gun{background:#8f1c28d9;border-color:#ffc9b8}#egg.gun .e,#egg.gun .t{display:none}#egg.gun .g{display:block}
+#dodge{right:calc(var(--R) + 114px);bottom:var(--B);width:70px;height:70px}
+#duck{right:calc(var(--R) + 98px);bottom:calc(var(--B) + 80px);width:62px;height:62px}
+#lock{right:calc(var(--R) + 22px);bottom:calc(var(--B) + 112px);width:62px;height:62px}
+#scope{right:calc(var(--R) + 172px);bottom:calc(var(--B) + 74px);width:62px;height:62px}
+#dodge.cool::after{content:"";position:absolute;inset:-2px;border-radius:50%;background:#0b0f0d99;animation:cool .85s linear forwards}@keyframes cool{to{transform:scale(0)}}
+#stick{position:absolute;left:calc(var(--L) + 10px);bottom:calc(var(--B) + 6px);width:124px;height:124px;border-radius:50%;background:#14211a4d;border:2px solid #f7f3e680;touch-action:none;opacity:.75}#stick.on{opacity:1;border-color:#f7f3e6}
+#nub{position:absolute;left:35px;top:35px;width:50px;height:50px;border-radius:50%;background:#f7f3e6cc;border:2px solid #14211a55}
+#swap{position:absolute;left:50%;bottom:var(--B);transform:translateX(-50%);background:#14211ad9;border:1px solid var(--gold)}
+#msg{position:absolute;left:50%;top:calc(var(--T) + 62px);transform:translateX(-50%);padding:9px 18px;text-align:center;max-width:min(420px,52%);pointer-events:none;color:#fff;background:#14211ad0;border-radius:6px;z-index:3}
+#list{touch-action:pan-y;position:absolute;right:var(--R);top:calc(var(--T) + 52px);max-height:calc(100% - var(--T) - var(--B) - 52px);width:min(330px,60%);padding:8px;display:grid;grid-template-columns:repeat(4,1fr);gap:6px;overflow-y:auto;overscroll-behavior:contain;background:var(--paper);border-radius:6px;box-shadow:0 2px 14px #1d2a2266;z-index:4}#list .w{grid-column:1/-1;text-align:left}
+#list button{padding:0 6px;font-size:14px}#list .w{padding:0 14px}#list button.o{background:#6d746c}
+#list p{grid-column:1/-1;margin:2px 4px;font-size:13px}
+#list label{grid-column:1/-1;font-weight:600;margin:4px 4px 0}#list input{grid-column:1/-1;font:16px Cabin,sans-serif;min-height:44px;padding:0 12px;border:2px solid #23402f;border-radius:6px;background:#fff;color:var(--ink);-webkit-user-select:text;user-select:text}
+.cols{grid-column:1/-1;display:grid;grid-template-columns:repeat(8,1fr);gap:4px;margin:2px 0 6px}#list .cols button{padding:0;min-height:36px}.cols .on{outline:3px solid var(--ink)}
+#list ol{grid-column:1/-1;margin:0 0 4px;padding:4px 8px 4px 30px;font-size:16px}#list li{padding:3px 0}#list .me{font-weight:600;color:var(--red)}
+#list .h2{grid-column:span 2;text-align:left;padding:0 10px}
+#feed{position:absolute;left:var(--L);top:calc(var(--T) + 90px);max-width:36%;display:grid;gap:3px;pointer-events:none;font-size:13.5px;color:#fff}#feed div{background:#14211ab8;border-radius:5px;padding:3px 9px;justify-self:start;overflow-wrap:anywhere}#feed .dm{background:#4a2f63cc}
+#sheet{position:absolute;inset:0;touch-action:pan-x pan-y;z-index:20;background:#14211af2;overflow-y:auto;-webkit-overflow-scrolling:touch;color:var(--ink)}
+#sheet .in{background:var(--paper);max-width:560px;min-height:100%;margin:0 auto;padding:var(--T) 18px var(--B);display:flex;flex-direction:column}
+#sheet .hd .x{flex:none;margin:0;min-height:44px}#sheet .hd h2{margin-right:auto}#sheet .pick{width:100%;text-align:left;background:#fff;color:var(--ink);border:2px solid #23402f;min-height:46px}#sheet .typing{border-color:var(--gold);box-shadow:0 0 0 2px #23402f}
+#sheet .kb{position:sticky;bottom:0;margin:8px -10px calc(var(--B)*-1);padding:6px 6px 8px;background:#d9d2bd;display:grid;gap:5px;z-index:2}#sheet .kb div{display:flex;gap:4px;justify-content:center}#sheet .kb button{flex:1 1 0;max-width:54px;min-height:38px;padding:0;background:#fff;color:var(--ink);font-size:17px;margin:0;touch-action:none}#sheet .kb .w{flex:1.7 1 0;max-width:96px;background:#b9b29b;font-size:14px}#sheet .kb .w.on,#sheet .kb .w.go{background:#23402f;color:var(--paper)}#sheet .kb .sp{flex:6 1 0;max-width:none;font-size:14px}
+#sheet .opts{position:absolute;inset:0;background:var(--paper);overflow-y:auto;padding:var(--T) var(--R) var(--B) var(--L);display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px;align-content:start;z-index:3}#sheet .opts .on{background:var(--gold);color:var(--ink)}
+#sheet .hd{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:4px}#sheet h2{font:400 25px/1.15 "Sorts Mill Goudy",Georgia,serif;margin:0;text-wrap:balance}#sheet h3{font:400 20px/1.2 "Sorts Mill Goudy",Georgia,serif;margin:22px 0 2px}
+#sheet p{margin:6px 0}#sheet .s{font-size:14px;color:#4b5a50}#sheet .er{color:var(--red);font-weight:600;min-height:0}#sheet .er:empty{display:none}
+#sheet label{font-weight:600;margin:10px 0 4px;display:block}#sheet input,#sheet select{width:100%;font:16px Cabin,sans-serif;min-height:46px;padding:0 12px;border:2px solid #23402f;border-radius:6px;background:#fff;color:var(--ink);-webkit-user-select:text;user-select:text}
+#sheet .two{display:grid;grid-template-columns:3fr 2fr;gap:10px}#sheet .cols button{min-height:40px;padding:0}#sheet .go{background:var(--gold);color:var(--ink);min-height:48px;margin-top:10px}#sheet .go:disabled{opacity:.6}
+#sheet .chat{height:100%;min-height:0}#sheet .tabs{display:flex;gap:6px;overflow-x:auto;padding:4px 0 8px;flex:none}#sheet .tabs button{flex:none;background:#6d746c}#sheet .tabs .on{background:#23402f}#sheet .tabs .un{outline:3px solid var(--gold);outline-offset:-3px}
+#sheet .log{flex:1 1 0;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:6px;padding:4px 0}#sheet .log div{background:#e8e2cf;border-radius:8px;padding:6px 11px;align-self:flex-start;max-width:85%;overflow-wrap:anywhere}#sheet .log b{display:block;font-size:13px;color:#4b5a50}#sheet .log .mine{align-self:flex-end;background:#cfe0d0}#sheet form{display:flex;gap:8px;flex:none;padding-top:8px}#sheet form .go{margin:0}
+#egg .k{display:none}#egg.rk{background:#1f5a3cd9;border-color:#d9ee3f}#egg.rk .e,#egg.rk .t,#egg.rk .g{display:none}#egg.rk .k{display:block}
+.tennis #duck,.tennis #lock,.tennis #scope,.tennis #swap,.tennis #bh,.tennis #bs,.tennis #bp{display:none!important}
+#ask{position:absolute;left:50%;top:38%;transform:translateX(-50%);background:var(--paper);color:var(--ink);border-radius:8px;padding:12px 16px;max-width:360px;z-index:5;display:flex;flex-wrap:wrap;gap:8px;box-shadow:0 3px 18px #1d2a2288}#ask p{margin:0;flex-basis:100%;font-weight:600}#ask button{flex:1}#ask button:last-child{background:#6d746c}
+#sheet .lv{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:8px;margin:6px 0}#sheet .lv button{min-height:54px;display:grid;place-content:center;text-align:center}#sheet .lv span{font-weight:400;font-size:13px}#sheet .lv button:disabled{opacity:.4}
+#sheet .look{max-width:none;height:100%;min-height:0;padding:var(--T) var(--R) var(--B) var(--L)}#sheet .lk{flex:1 1 0;min-height:0;display:grid;grid-template-columns:36% 1fr;gap:14px}#sheet .pv{width:100%;height:100%;min-height:0;border-radius:10px;background:linear-gradient(#a9cde6,#dfeaf0 62%,#8db45f 62%,#7aa34f);touch-action:none;cursor:grab}#sheet .side{min-height:0;display:flex;flex-direction:column}#sheet .side .tabs{padding:0 0 6px}#sheet .side .tabs button{min-height:40px;padding:0 13px}
+#sheet .av{overflow-y:auto;flex:1 1 0;min-height:0;padding-right:4px}#sheet .av h3{font:600 14px Cabin,sans-serif;margin:8px 0 4px}#sheet .ch,#sheet .sw{display:flex;flex-wrap:wrap;gap:6px}#sheet .ch button{min-height:40px;padding:0 12px;background:#e4dcc6;color:var(--ink);font-size:14px}#sheet .ch .on{background:#23402f;color:var(--paper)}#sheet .sw button{width:40px;min-height:40px;padding:0;border-radius:50%;border:2px solid #1d2a2233}#sheet .sw .on{outline:3px solid #23402f;outline-offset:2px}
+#yolk{position:absolute;inset:0;pointer-events:none;opacity:0;background:radial-gradient(circle at 48% 42%,#f2a81d 0 11%,#fffbeedd 12% 30%,#fffbee88 38%,transparent 52%)}#yolk.go{animation:yolk 2.6s ease-out}@keyframes yolk{0%{opacity:1}55%{opacity:.85;transform:translateY(3%)}100%{opacity:0;transform:translateY(14%)}}
+#glass{position:absolute;inset:0;pointer-events:none;background:linear-gradient(#fffc,#fffc) 50% 50%/1.5px calc(var(--u)*72) no-repeat,linear-gradient(#fffc,#fffc) 50% 50%/calc(var(--u)*72) 1.5px no-repeat,radial-gradient(circle at 50% 50%,transparent calc(var(--u)*38),#0b0f0d calc(var(--u)*38.6))}
+@media(prefers-reduced-motion:reduce){#yolk.go{animation-duration:1.2s}.act:active{transform:none}}
+</style></head><body>
+<div id="root"><div id="app"><canvas id="c" aria-label="3D view of Douglas Manor"></canvas><div id="yolk"></div>
+<div id="glass" hidden></div>
+<div id="hud"><h1 id="ttl">Douglas Manor</h1><p id="info">Building the town…</p><div id="cnt">0 found</div></div>
+<div id="btns"><button id="fl" aria-label="Turn the screen around"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9a7.500 7.500 0 0 1 13.500-1.500M19 15a7.500 7.500 0 0 1-13.500 1.500M18.800 3v4.800H14M5.200 21v-4.800H10"/></svg></button><button id="bf">Fight</button><button id="bh">Places</button><button id="bs">Map</button><button id="bp">Players</button><button id="bc">Chat</button></div>
+<div id="feed" aria-live="polite"></div>
+<div id="stick" aria-hidden="true"><div id="nub"></div></div>
+<button class="act" id="scope" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6"/><path d="m14.6 14.6 6 6M10 7.4v5.2M7.4 10h5.2"/></svg><span>Scope</span></button>
+<button class="act" id="lock"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6.4"/><path d="M12 2.4v5M12 16.6v5M2.4 12h5M16.6 12h5"/></svg><span>Lock on</span></button>
+<button class="act" id="duck"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 5 6 6 6-6M6 13l6 6 6-6"/></svg><span>Duck</span></button>
+<button class="act" id="dodge"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 18.5c1.6-7 7-10.6 14.5-10.2M13.6 3.4 19 8.2l-5 5"/></svg><span>Dodge</span></button>
+<button class="act" id="egg"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="f e" d="M12 2.5c3.7 0 7 5.500 7 10.300a7 7 0 0 1-14 0C5 8 8.300 2.500 12 2.500z"/><path class="f t" d="M13.500 1.500 5 13.500h5.200L9 22.500l9-13h-5.500z"/><path class="k" d="M9.500 9.500 3 20M9.200 9.800a4.600 5.800 40 1 0 9-6.600 4.600 5.800 40 1 0-9 6.600M11 4.500l6.500 5M9 7l6 4.500M12 11.500l3.500-8.500"/><path class="f g" d="M1.500 8.500h13v4.200h-13zM15.500 7.500h7v6.200h-7zM9 13.700h4.600l-1.400 6.800H8z"/></svg><span>Throw</span></button>
+<button id="swap" hidden>Try scoped</button>
+<div id="list" hidden></div>
+<div id="msg" hidden></div>
+<div id="ask" role="alertdialog" hidden></div>
+<div id="sheet" role="dialog" aria-modal="true" hidden></div></div></div>
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<script src="js/kit.js"></script><script src="js/data.js"></script><script src="js/cars.js"></script><script src="js/club.js"></script><script src="js/dock.js"></script><script src="js/field.js"></script><script src="js/town.js"></script><script src="js/avatar.js"></script>
+<script src="js/cherry.js"></script><script src="js/shore.js"></script><script src="js/grosvenor.js"></script><script src="js/kit2.js"></script><script src="js/beverly.js"></script><script src="js/manor.js"></script><script src="js/hollywood.js"></script><script src="js/richmond.js"></script><script src="js/warwick.js"></script><script src="js/west.js"></script>
+<script src="js/baked.js"></script><script src="js/app.js"></script><script src="js/fight.js"></script><script src="js/controls.js"></script><script src="js/crime.js"></script><script src="js/tennis.js"></script><script src="js/account.js"></script>
+</body></html>

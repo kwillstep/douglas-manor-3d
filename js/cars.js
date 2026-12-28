@@ -1,0 +1,18 @@
+// Cars parked in about two thirds of the driveways
+const CARS=[];
+for(const[k,c]of Object.entries({carA:'#7d1f24',carB:'#23344f',carC:'#c9ccce',carD:'#2b2d2f',carE:'#ece9e0',carF:'#3e5a4a',carG:'#8a7f6c'}))M[k]=new THREE.MeshPhongMaterial({color:c,shininess:70,specular:'#777',side:THREE.DoubleSide});
+mat('tire','#1c1c1d');mat('hub','#b9bdbf');mat('tail','#a3161c');M.cglass=new THREE.MeshPhongMaterial({color:'#22303a',shininess:90,specular:'#9fb4c0',side:THREE.DoubleSide});
+// push a side outline out to the car's width
+const loft=(m,P,w)=>{poly(m,P,(x,y)=>V(x,y,w));poly(m,[...P].reverse(),(x,y)=>V(x,y,-w));P.forEach((a,i)=>{const b=P[(i+1)%P.length];face(m,V(a[0],a[1],w),V(a[0],a[1],-w),V(b[0],b[1],-w),V(b[0],b[1],w))})};
+function carShape(kind,c){const S={sedan:{L:7.7,h:3.3,g:[[-5.6,3.2],[3.4,3.2],[1.1,4.75],[-3.4,4.8]],r:[-3.4,1.1,4.75]},wagon:{L:7.8,h:3.3,g:[[-7.3,3.2],[3.3,3.2],[1.1,4.85],[-6.7,4.95]],r:[-6.7,1.1,4.85]},suv:{L:7.8,h:4,g:[[-7.4,3.9],[3.6,3.9],[1.9,6],[-7,6.05]],r:[-7,1.9,6]},van:{L:8.2,h:3.8,g:[[-7.8,3.7],[5.8,3.7],[2.6,6],[-7.5,6.1]],r:[-7.5,2.6,6]},pickup:{L:9,h:4,g:[[-1.6,3.9],[4.2,3.9],[2.6,6],[-1.3,6]],r:[-1.3,2.6,6]}}[kind],L=S.L,h=S.h,b=kind=='sedan'||kind=='wagon'?1.05:1.45;
+ loft(c,[[-L,b],[L,b],[L+.12,h*.7],[L-.4,h-.35],[L*.42,h],[-L+.5,h],[-L-.05,h*.8]],2.95);loft('cglass',S.g,2.62);const[a,e,y]=S.r;box(c,a-.05,e+.05,y,y+.16,-2.66,2.66);
+ for(const s of[-1,1]){for(const[x,q]of[[S.g[1][0],S.g[2][0]],[S.g[0][0],S.g[3][0]]])limb(c,V(x,h,s*2.66),V(q,y,s*2.66),.14,.12,4);for(const x of kind=='pickup'?[.6]:[(a+e)/2+.6,...(kind=='sedan'?[]:[(a*2+e)/3-.6])])box(c,x-.12,x+.12,h,y,s*2.6-.06,s*2.6+.08);
+  for(const x of[-L*.63,L*.63]){limb('tire',V(x,1.12,s*2.25),V(x,1.12,s*3.02),1.12,1.12,12);const f=s>0?0:1;push(0,0,f*180,()=>{disc('tire',f?-x:x,1.12,3.02,1.12,0,6.2832,12);disc('hub',f?-x:x,1.12,3.06,.66,0,6.2832,10)})}
+  box('lamp',L-.1,L+.2,h*.62,h*.62+.5,s*2.1-.55,s*2.1+.55);box('tail',-L-.14,-L+.1,h*.66,h*.66+.55,s*2.25-.4,s*2.25+.4);box('trim',-L-.12,-L+.06,h*.4,h*.4+.4,-.7,.7)}
+ if(kind=='pickup')box('tire',-L+.7,-1.9,h-.02,h+.02,-2.3,2.3);for(const x of[-L-.1,L+.02])box('conc',x-.05,x+.12,b-.05,b+.5,-2.7,2.7)}
+function parkCars(){const keep=seed;seed=4242;const kinds=['sedan','sedan','suv','suv','wagon','van','pickup'],cols=['carA','carB','carC','carD','carE','carF','carG'];
+ const inHouse=(x,y,m)=>ITEMS.some(h=>{const dx=x-h.x,dy=y-h.y;if(Math.abs(dx)>130||Math.abs(dy)>130)return false;const c=Math.cos(h.a),s=Math.sin(h.a),u=dx*c+dy*s,b=-dx*s+dy*c;return u>-m&&u<h.W+m&&b>-m&&b<h.D+m});
+ for(const[c,w,l]of PATHS){if(c!='#77756f'||w<9)continue;const roll=R(),kind=kinds[R()*7|0],col=cols[R()*7|0],side=R()<.5;if(roll>.86)continue;let[a,b]=l.length==2?l:[l[0],l[1]];const na=nearRoad(...a,200)[0],nb=nearRoad(...b,200)[0];if(nb>na)[a,b]=[b,a];const m=Math.hypot(b[0]-a[0],b[1]-a[1]),ux=(b[0]-a[0])/m,uy=(b[1]-a[1])/m;let k=11;for(;k<m-10;k+=3)if([-9,0,9].every(q=>!inHouse(a[0]+ux*(k+q),a[1]+uy*(k+q),2.2)))break;const off=w>15?(side?4.6:-4.6):0,x=a[0]+ux*k-uy*off,y=a[1]+uy*k+ux*off,n=nearRoad(x,y,200);if(k>=m-10||n[0]<(n[3]||22)/2+17||!n[4]||CARS.some(q=>Math.hypot(q.x-x,q.y-y)<17))continue;
+  const out=side?0:Math.PI,th=Math.atan2(uy,ux)+out,n2=nearRoad(a[0]+ux*m,a[1]+uy*m,200);const sd=[1,-1].find(z=>[0,11].every(q=>!inHouse(x+Math.sin(th)*4.6*z+ux*q,y-Math.cos(th)*4.6*z+uy*q,1)))||0;CARS.push({sd,x,y,th,ux,uy,mx:n2[1],my:n2[2],st:n2[4],i:CARS.length});
+  prop(x,y,()=>{T=new THREE.Matrix4().makeRotationY(th).setPosition(x,gy(x,y)+.03,-y);carShape(kind,col);curBL?.push({x,y,a:th,x0:-8,x1:8,b0:-3,b1:3,top:gy(x,y)+(kind=='sedan'||kind=='wagon'?4.9:6),car:1})})}
+ seed=keep}
