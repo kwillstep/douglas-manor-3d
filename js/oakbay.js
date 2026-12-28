@@ -14,7 +14,30 @@
  H('4','Wide cream stucco house with dark green trim under a brown hip roof',mk('cream','rBrown',{k:'h',t:'grn',d:'f',n:2}));
  H('6','Yellow clapboard over red brick, with black shutters and the garage below',mk('yelw','rGrey',{lw:'brickr',sh:'dk',six:1,F:6.5,d:'s',more:(W,D,F)=>gd(fr(4.9),W*.26,9,-.6,F-.6,'gar')}));
  H('8','Large newer house in tan brick with wooden garage doors',mk('buff','rDark',{k:'h',d:'f',x0:22,more:(W,D,F)=>{hs({x:[0,22],b:[2,D-4],F:.6,e:19,r:25,k:'h',w:'buff',rf:'rDark',ns:1});for(const c of[6,16])gd(fr(1.9),c,8.4,-.6,7.4,'cedar');win(fr(2),11,11.5,2.6,4.4,{n:3,g:2})}}));
- H('26','White clapboard house with black shutters',mk('cwh','rDark',{sh:'dk',six:1,d:'h'}));
+ // 26 — white clapboard with black shutters and a screened porch across the whole front; terraced garden behind a low stone wall
+ mat('scrn','#262a28');mat('ogr','#a9bd58');mat('fern','#4c8a3a');
+ H('26','White clapboard house with black shutters and a screened porch across the front',mk('cwh','rDark',{sh:'dk',six:1,d:'f',more:(W,D,F)=>{const x0=.5,x1=W-.5,b0=-1.5,y=F+8,dc=9;
+  por(x0,x1,b0,5,F,'rDark',5,{h:8});
+  for(const[a,b]of[[x0,dc-1.6],[dc+1.6,x1]]){bx('cwh',a,b,F,F+1.2,b0+.45,b0+.95);bx('scrn',a+.2,b-.2,F+1.2,y,b0+.62,b0+.72)}
+  for(const x of[x0+.05,x1-.55]){bx('cwh',x,x+.5,F,F+1.2,b0+.7,5);bx('scrn',x+.2,x+.3,F+1.2,y,b0+.7,5)}
+  for(const x of[dc-1.6,dc+1.4])bx('trim',x,x+.2,F,y,b0+.45,b0+.95);bx('trim',dc-1.6,dc+1.6,F+6.9,F+7.1,b0+.45,b0+.95);bx('scrn',dc-1.4,dc+1.4,F+.3,F+6.9,b0+.64,b0+.7);
+  for(let x=x0+4.4;x<x1-2;x+=4.4)if(Math.abs(x-dc)>2.2)bx('trim',x-.08,x+.08,F+1.2,y,b0+.55,b0+.78);
+  stp(dc,3.6,F,b0,'bk')}}));
+ {const h=ITEMS.find(q=>q.id=='OK26');if(h){const P=(x,b)=>ax(h,x,b),ln=(c,w,...q)=>{const L=[];for(let i=0;i<q.length;i+=2)L.push(P(q[i],q[i+1]));PATHS.push([c,w,L])};
+   ln('#8f9196',3.8,-2.5,-29,-2.5,-6,9,-6,9,-2);
+   const[px,py]=P(14,-15);prop(px,py,()=>{const R=new THREE.Matrix4().makeRotationY(h.a),at=(x,b)=>{const[u,v]=P(x,b);T=R.clone().setPosition(u,gy(u,v),-v)},B=(x,b,r,hh,m)=>{const[u,v]=P(x,b);bush(u,v,r,hh,m)};
+    // plants first: they are placed in town coordinates, before the walls set their own frame
+    // clipped hedge sweeping across the middle of the yard
+    for(let k=0;k<=12;k++){const t=k/12;B(12.5+17*t,-13.5+3.4*Math.sin(t*Math.PI*.9),1.55,1.9,'hedge')}
+    // ornamental grasses and ferns on the lower terrace
+    for(const[x,b,r]of[[4,-24,1.9],[8.5,-22.5,1.6],[13,-24.5,2],[18,-22.5,1.7],[23,-24.5,1.9],[28,-22.5,1.6]])B(x,b,r,r*.62,'ogr');
+    for(const[x,b,r]of[[6,-20,1.3],[11,-20.5,1.2],[16,-20,1.4],[21,-20.5,1.2],[26,-20,1.3],[2,-12,1.4],[4.5,-9,1.2]])B(x,b,r,r*.55,'fern');
+    // round shrubs under the porch screens
+    for(const[x,b,r]of[[13.5,-4,2.1],[17.6,-4.4,2.4],[22,-4.2,2.2],[26.2,-3.8,2],[3.4,-4,1.9]])B(x,b,r,r*.9,'bush');
+    for(const[x,b]of[[30.5,-9],[30.8,-5]])B(x,b,1.5,1.4,'azalea');
+    // dry-stone wall at the sidewalk, and the stone edge of the upper terrace
+    at(15,-27.5);box('stone',-15.5,16,-1,1.5,-.7,.7);for(let k=0;k<11;k++)box('conc',-15+k*2.9,-12.6+k*2.9,1.5,1.62,-.8,.8);
+    at(17,-17);box('stone',-13,14,-1,.9,-.5,.5);})}}
  H('30','White stucco cottage with dark trim and a steep roof',cott('stuc','rDark'));
  H('34','Cream stucco house under a steep brown roof, at the Douglas Road corner',cott('cream','rBrown'));
  H('3','White clapboard colonial with black shutters and a sun room with a railed roof',mk('cwh','rDark',{sh:'dk',six:1,x0:11,d:'h',more:(W,D,F)=>sunp(0,11,8,D-6,F,'cwh',null,{rail:1})}));
