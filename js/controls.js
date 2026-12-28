@@ -2,7 +2,7 @@
 let LOCK=null,RUN=0;const LOOK=1,dash={t:0,x:0,y:0,at:-9e9,dip:0};
 const running=()=>RUN&&performance.now()-RUN>230&&!F.duck;
 // a quick hop in the direction of the stick, or straight back if you are standing still
-function dodge(){const n=performance.now();if(TN.on)return swing(1);if(up||n-dash.at<850)return;let f=st[1]+(key.w||key.arrowup?1:0)-(key.s||key.arrowdown?1:0),s=st[0]+(key.d?1:0)-(key.a?1:0),l=Math.hypot(f,s);if(l<.15){f=-1;s=0;l=1}f/=l;s/=l;const S=Math.sin(me.yaw),C=Math.cos(me.yaw);dash.x=-S*f+C*s;dash.y=C*f+S*s;dash.t=.24;dash.at=n;if(F.duck)setDuck(false);sound('toss');const b=$('dodge');b.classList.remove('cool');void b.offsetWidth;b.classList.add('cool')}
+function dodge(){const n=performance.now();if(SL.on)return;if(TN.on)return swing(1);if(up||n-dash.at<850)return;let f=st[1]+(key.w||key.arrowup?1:0)-(key.s||key.arrowdown?1:0),s=st[0]+(key.d?1:0)-(key.a?1:0),l=Math.hypot(f,s);if(l<.15){f=-1;s=0;l=1}f/=l;s/=l;const S=Math.sin(me.yaw),C=Math.cos(me.yaw);dash.x=-S*f+C*s;dash.y=C*f+S*s;dash.t=.24;dash.at=n;if(F.duck)setDuck(false);sound('toss');const b=$('dodge');b.classList.remove('cool');void b.offsetWidth;b.classList.add('cool')}
 function dashTick(dt){if(dash.t>0){const k=Math.min(dt,dash.t);dash.t-=dt;for(let i=0;i<3;i++)shift(dash.x*50*k/3,dash.y*50*k/3,false)}dash.dip+=((dash.t>0?.9:0)-dash.dip)*Math.min(1,dt*16)}
 const db=$('dodge');db.addEventListener('pointerdown',e=>{e.preventDefault();RUN=performance.now();dodge()});for(const n of['pointerup','pointercancel','lostpointercapture'])db.addEventListener(n,()=>RUN=0);db.addEventListener('click',e=>{if(e.detail==0)dodge()});
 // everyone you could lock on to: [who, x, y, height to aim at]
