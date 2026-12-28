@@ -6,9 +6,9 @@ let BEECH_CK;{const dots=(bg,cols,n,r)=>(g,s)=>{g.fillStyle=bg;g.fillRect(0,0,s,
  const lit=(k,c,m,e=.5)=>mat(k,c,m,{emissive:c,emissiveIntensity:e,...(m?{emissiveMap:m}:{})});lit('floorW','#6a4630',tW);lit('wain','#3a251d',tW);lit('barW','#36221a',null,.6);lit('barT','#70482a');lit('pubG','#1f4a33',null,.55);lit('ceil','#2c2925');lit('brickIn','#8b5a4b',tB,.45);mat('tapR','#b3261e',null,{emissive:'#b3261e',emissiveIntensity:.4});mat('awn','#1d5a38');mat('brass','#b08d3c');mat('btA','#7a4a18');mat('btG','#2f6b3d');mat('btC','#c9d4d6');mat('mirr','#8fa3a8');
 M.check.emissive=new THREE.Color('#ffffff');M.check.emissiveMap=BEECH_CK;M.check.emissiveIntensity=.4;
  M.win2=new THREE.MeshLambertMaterial({color:'#b9d3d8',transparent:true,opacity:.2,side:THREE.DoubleSide,depthWrite:false})}
-const BEECH=(()=>{const O=[1577.3,-2968],A=6*Math.PI/180,c=Math.cos(A),s=Math.sin(A),Z=40,W=48,D=66,H=10.8;
+const BEECH=(()=>{const O=[1586,-2927],A=Math.atan2(-.801,.598),c=Math.cos(A),s=Math.sin(A),Z=40,W=48,D=66,H=10.8;
  const LC=(x,y)=>[(x-O[0])*c+(y-O[1])*s,-(x-O[0])*s+(y-O[1])*c],XY=(x,b)=>[O[0]+x*c-b*s,O[1]+x*s+b*c];
- const far=(x,y)=>x<1540||x>1680||y<-3010||y>-2870;
+ const far=(x,y)=>x<1550||x>1705||y<-3000||y>-2855;
  const ground=(x,y,h)=>{if(far(x,y))return h;const[u,b]=LC(x,y),e=Math.max(-6-u,u-(W+6),-8-b,b-(D+6));return e<=0?Z:Z+(h-Z)*sm(e/14)};
  // the dining floor is one step up
  const up=(x,y)=>{if(far(x,y))return null;const[u,b]=LC(x,y);return u>13.1&&u<29.3&&b>21&&b<57.3?Z+(b<22?.3:.6):null};

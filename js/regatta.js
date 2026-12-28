@@ -92,8 +92,7 @@ function ambBird(){const n=AC.currentTime+.02,out=AC.createGain(),pan=AC.createS
  else if(k<.44){const b=2500*j(),c=5+(Math.random()*4|0);for(let i=0;i<c;i++)note(i*.085,b*(i%2?1.32:1),b*(i%2?1.2:1.08),.065,.8)} // finch: a warble
  else if(k<.62){const b=3300*j();for(let i=0;i<3;i++)note(i*.34,b,b*.55,.26,.9)}                          // cardinal: slow falling whistles
  else if(k<.76){const b=2100*j();note(0,b,b*1.5,.18,.9);note(.22,b*1.5,b*1.45,.3,.8);note(.56,b*1.2,b*.9,.22,.7)} // robin: a rising phrase
- else if(k<.88){const b=4700*j();for(let i=0;i<14;i++)note(i*.035,b,b*.94,.026,.6)}                          // a thin trill
- else{const b=470*j();note(0,b,b*1.08,.32,1.6);note(.5,b*1.04,b*.98,.5,1.5);note(1.15,b,b*.96,.5,1.3);note(1.8,b,b*.95,.55,1.1)}} // mourning dove
+ else{const b=4700*j();for(let i=0;i<14;i++)note(i*.035,b,b*.94,.026,.6)}}                          // a thin trill
 function ambTick(t){const on=!!AC&&AC.state=='running'&&!F.mute&&!F.on&&!TN.on&&!SL.on&&!GM.on&&!DEMO.on&&!BEECH.inBar(me.u,me.v);if(!on){if(AMB.g){const now=AC.currentTime;AMB.g.gain.setTargetAtTime(0,now,.3);for(const o of AMB.src)try{o.stop(now+2)}catch{}AMB.g=null}return}
  const now=AC.currentTime;if(!AMB.g){AMB.wash??=seaNoise(6);const g=AC.createGain();g.gain.value=0;g.connect(AC.destination);g.gain.setTargetAtTime(1,now,1.5);
   const mk=(type,f,q,v,lf,ld)=>{const s=AC.createBufferSource(),fl=AC.createBiquadFilter(),a=AC.createGain(),l=AC.createOscillator(),d=AC.createGain();s.buffer=AMB.wash;s.loop=true;s.playbackRate.value=.9+Math.random()*.3;fl.type=type;fl.frequency.value=f;fl.Q.value=q;a.gain.value=v;l.frequency.value=lf;d.gain.value=ld;l.connect(d);d.connect(a.gain);s.connect(fl);fl.connect(a);a.connect(g);s.start(now,Math.random()*5);l.start();return[s,l,a]};

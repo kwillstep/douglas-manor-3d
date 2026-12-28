@@ -89,6 +89,10 @@ function person(code){if(!avOK(code))code=avFrom('x');const o=avGet(code),fem=o.
   const h=o.shoe,bt=h==2||h==5,low=h==6||h==7,up=h==3?sk:h==8?'#f5f3ec':sc1,so=h==4||bt||h==7?dark:'#f5f3ec';l.add(S(.22,12,8,0,6.2832,0,1.75),up,0,-3.05,-.12,[0,0,0],[.8,low?.62:h==4?.66:.8,1.5]);l.add(B(.34,.08,.72),so,0,-3.15,-.12);if(h==1||bt)l.add(C(.2,.19,h==1?.3:h==5?.8:.55,12),sc1,0,h==1?-2.84:h==5?-2.62:-2.74,.03);if(h==3)for(const z of[-.3,-.02])l.add(B(.36,.06,.1),sc1,0,-2.96,z);if(h==0||h==6)for(const z of[-.26,-.16])l.add(B(.18,.025,.04),'#f5f3ec',0,-2.9,z);if(h==8)l.add(B(.345,.05,.3),sc1,0,-3.02,-.05);if(h==7)l.add(B(.3,.04,.2),dark,0,-3.1,.12);
   const k=new THREE.Group();k.add(l.mesh());k.position.set(s*.21*(.7+bw*.3),3.2,0);G.add(k);limbs.legs.push(k)}
  G.scale.setScalar([.93,1,1.07][o.tall]);G.arms=limbs.arms;G.legs=limbs.legs;return G}
+// someone just exploring: one plain, neutral figure with VISITOR across the shirt, front and back
+const AVV=avSet({skin:2,build:1,tall:1,hair:2,hairc:1,age:1,top:0,topc:0,leg:0,shoe:0});
+function visitor(){const g=person(AVV),c=document.createElement('canvas');c.width=256;c.height=72;const x=c.getContext('2d');x.fillStyle='#1d2a22';x.font='700 62px Arial,sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText('VISITOR',128,40,252);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;
+ for(const s of[-1,1]){const m=new THREE.Mesh(new THREE.PlaneGeometry(1.3,.37),new THREE.MeshBasicMaterial({map:t,transparent:true}));m.position.set(0,3.95,s*.66);if(s<0)m.rotation.y=Math.PI;g.add(m)}return g}
 const freePerson=g=>g.traverse(m=>{m.geometry?.dispose();m.material?.map?.dispose?.();m.material?.dispose?.()});
 // ---- the designer ----
 // When the game has turned itself sideways on an upright phone, the browser's own finger scrolling cannot be relied on inside a list,

@@ -1,0 +1,92 @@
+// Forest Road and Ridge Road, from street-level photos (leaf-off winter captures where summer trees hid the house); houses still hidden or blurred take their shape from city records
+(()=>{mat('salm','#e0a595',tU);mat('tanst','#d6c49c',tU);mat('gbsh','#8d9bb0',tS);mat('grsh','#a9aba6',tS);mat('dkbr','#5a4334',tS);mat('pyel','#eadf9f',tW);mat('rtile','#9c4a3a');mat('char','#4a4d52',tS);
+ const mk=(m,rf,o={})=>(W,D,h)=>{const F=o.F??2.6,e=o.e??Math.max(10.5,Math.min(21,h-10.5)),two=e>15,r=o.r??e+Math.min(13,Math.max(6,h-e)),x0=o.x0||0,x1=W-(o.x1||0),L=x1-x0;
+  hs({x:[x0,x1],b:[o.b0??5,D],F,e,r,k:o.k||'g',w:m,rf,six:o.six,sh:o.sh,t:o.t,tr:o.tr,lw:o.lw,g:o.g,
+   up:two?(o.up?o.up(x0,L):[[x0+L*.2,o.n||1],[x0+L*.5],[x0+L*.8,o.n||1]]):[],dn:o.dn?o.dn(x0,L):[[x0+L*.2,2],[x0+L*.8,2]],door:[x0+L*(o.dx??.5),'panel',o.d||'f',o.dc||'trim'],
+   dm:o.dm?o.dm(x0,L):two?[]:[[x0+L*.28,1,'g'],[x0+L*.72,1,'g']],ch:o.ch===0?[]:[[o.chL?x0-1.4:x1+1.4,D*.5,o.chm||'bk']],st:o.st,ir:o.ir});
+  o.more&&o.more(W,D,F,e,r,x0,x1)};
+ const hidden=(m,rf='rDark',k='g')=>mk(m,rf,{k,six:1});
+ const tudor=(rf,o={})=>mk(o.m||'stw',rf,{t:'dk',tr:'dk',g:3,dx:o.dx??.68,d:'s',chm:o.chm||'brick',lw:o.lw,chL:o.chL,up:(a,L)=>[[a+L*.75,2,2.3]],dn:(a,L)=>[[a+L*.25,2,2.3]],more:(W,D,F,e,r)=>{const c=W*(o.gc??.3);cg(c,W*.44,0,D*.5,e-2,r-1,o.gm||'stw',rf,{tr:'dk'});timg(fr(0),c,W*.44,F+9.4,e-2,r-1,2.3);win(fr(0),c,F+11,2.4,4.4,{n:2,g:3,t:'dk'});win(fr(0),c,F+2,2.4,4.8,{n:3,g:3,t:'dk'});o.more&&o.more(W,D,F,e,r)}});
+ // a front porch with a rail above it, the way several houses here have a balcony over the door
+ const balc=(W,F,x0,x1,d=6)=>{por(x0,x1,0,d,F,null,Math.max(2,Math.round((x1-x0)/8)),{flat:1,deckRail:1})};
+ const portico=(W,F,e,c,w)=>{for(const x of[c-w/2,c-w/6,c+w/6,c+w/2])bx('trim',x-.5,x+.5,F,e-.9,.8,1.8);bx('trim',c-w/2-1,c+w/2+1,e-.9,e+.2,0,5.4);hip4('rDark',c-w/2-1.4,c+w/2+1.4,0,5.4,e+.2,2.4,.3);bx('conc',c-w/2-1,c+w/2+1,-8,F,0,5);stp(c,8,F,0,'bk')};
+ { // ---------------- Forest Road
+ const H=STREET('Forest Road','FR');
+ H('101','Salmon-pink stucco house with a two-storey white-columned porch, behind a tall hedge',mk('salm','rGrey',{k:'h',d:'p',six:1,more:(W,D,F,e)=>portico(W,F,e,W*.5,W*.62)}));
+ H('115','White colonial with blue shutters, a gabled doorway and a gray-green roof',mk('cwh','rGrey',{sh:'gblue',six:1,d:'g'}));
+ H('119','Stucco and half-timbered Tudor behind trees',tudor('rBrown'));
+ H('123','Low red brick ranch house under a dark hip roof',mk('brickr','rDark',{k:'h',e:9.5,r:17,d:'f',dm:()=>[],chm:'brickr'}));
+ H('201','White stucco house with a steep slate roof, a glazed sun room across the front and a brick chimney',mk('stuc','slate',{e:11,r:27,b0:9,chm:'brick',d:'f',dm:(a,L)=>[[a+L*.5,2,'g']],more:(W,D,F)=>sunp(4,W-4,0,9,F,'stuc','slate',{})}));
+ H('211','Red brick Tudor with an arched door in a brick gable and stucco above',tudor('rBrown',{m:'stw',lw:'brick',gm:'brick',gc:.34,more:(W,D,F)=>door(fr(0),W*.34,F,'cedar',{l:'arch',t:'brick'})}));
+ H('217','Brick Tudor with a steep slate gable and a timber porch',tudor('slate',{lw:'brick',gc:.66,dx:.3,chL:1}));
+ H('223','Low brick house behind a big spruce',mk('brick','rDark',{k:'h',e:10,r:19,d:'f',dm:()=>[],chm:'brick'}));
+ H('229','White house with a steep roof and a green door under a rounded hood',mk('cwh','rGrey',{e:12,r:26,d:'a',dc:'grn',dm:(a,L)=>[[a+L*.28,1,'g'],[a+L*.72,1,'g']]}));
+ H('237','Pink stucco below white clapboard, with a porch on white columns that wraps the corner',mk('cwh','rGrey',{lw:'pink',d:'p',dm:(a,L)=>[[a+L*.5,1,'g']],more:(W,D,F)=>{por(W*.3,W,0,7,F,'rGrey',5,{gap:[W*.55,W*.68]});stp(W*.62,7,F,0,'bk')}}));
+ H('243','White stucco house on a raised lawn, with a bay under a little shingled roof',mk('stuc','rGrey',{k:'h',d:'f',more:(W,D,F)=>pent(W*.08,W*.4,5,F+7.6,2,'rGrey',1.3)}));
+ H('249','Red brick cape with teal shutters, up on a walled lawn',mk('brickr','rGrey',{e:10.5,r:22,sh:'grn',d:'h',chm:'brickr'}));
+ H('259','Gray-blue shingle house with a front gable and a white-columned porch',mk('gbsh','rGrey',{k:'h',d:'p',more:(W,D,F,e,r)=>{cg(W*.68,W*.4,3,D*.5,e,r-1,'gbsh','rGrey',{});win(fr(3),W*.68,e-5.6,2.6,4.6,{n:2,g:2});por(2,W-2,0,7,F,'rGrey',5,{gap:[W*.42,W*.56]});stp(W*.49,7,F,0,'conc')}}));
+ H('263','Red brick Georgian with dark shutters, a pedimented doorway and dormers in a slate roof',mk('brickr','slate',{sh:'dk',six:1,d:'g',chm:'brickr',dm:(a,L)=>[[a+L*.22,1,'g'],[a+L*.5,1,'g'],[a+L*.78,1,'g']]}));
+ H('303','Gray stucco house with dark windows and a deep columned entry',mk('taupe','rDark',{k:'h',d:'p',t:'dk',more:(W,D,F,e)=>{for(const x of[W*.38,W*.62])bx('taupe',x-.9,x+.9,F,F+9,.4,2.2);bx('taupe',W*.36-1,W*.64+1,F+9,F+10.2,0,5.2);stp(W*.5,9,F,0,'conc')}}));
+ H('311','Large newer house in tan brick, with a garage door at one end',mk('buff','rBrown',{k:'h',d:'f',x1:14,more:(W,D,F)=>{hs({x:[W-14,W],b:[2,D-6],F:.6,e:19,r:25,k:'h',w:'buff',rf:'rBrown',ns:1});gd(fr(1.9),W-7,10,-.6,7.4,'gar');win(fr(2),W-7,11.5,2.6,4.4,{n:2,g:2})}}));
+ H('323','White clapboard house up on a bank, gable to the street, with its garage cut into the hill',(W,D)=>{const F=8;hs({x:[0,W],b:[6,D],F,e:F+9.5,r:F+19,w:'cwh',rf:'rGrey',ns:1,ch:[]});cg(W/2,W,6,D*.5,F+9.5,F+19,'cwh','rGrey',{});win(fr(6),W/2,F+2,2.6,4.8,{n:3,g:2});win(fr(6),W/2,F+11.5,2.4,4,{n:2,g:2});bx('conc',W*.1,W*.6,-8,F-.4,-12,6);gd(fr(-12.1),W*.35,10,-.6,7,'gar');stp(W*.8,5,F,6,'conc','iron');door(fr(6),W*.8,F,'trim',{l:'half'})});
+ H('329','White shingle house high above the street, with a band of porch windows',mk('cwh','rGrey',{F:5,d:'f',b0:9,more:(W,D,F)=>sunp(2,W-2,2,9,F,'cwh','rGrey',{})}));
+ H('335','White clapboard house up the wooded slope, under a gray roof',mk('cwh','rGrey',{six:1,d:'h',F:4}));
+ H('345','Modern flat-roofed house on the Douglas Road bend: white upper floor with a long deck, behind bamboo',(W,D)=>{const F=9,T=F+10;bx('dk',0,W,-8,F,6,D);bx('stw',0,W,F,T,6,D);solid(0,W,6,D);bx('trim',-.6,W+.6,T,T+.7,5.4,D+.6);win(fr(6),W*.5,F+2.4,3,5.4,{n:Math.max(4,Math.round(W/5)),g:0,t:'dk'});bx('deck',-1,W+1,F-.5,F,0,6);rail(-1,0,W+1,0,F);rail(-1,0,-1,6,F);rail(W+1,0,W+1,6,F);for(const x of[1,W*.5,W-1])bx('dk',x-.3,x+.3,-8,F-.5,.2,.8);gd(fr(5.9),W*.3,10,-.6,7,'gar');door(fr(6),W*.75,0,'dk',{l:'half',t:'dk'});stp(W*.9,5,F,0,'stone')});
+ H('210','Tan shingle house with dark shutters, a porch and a garage beneath',mk('tanst','rDark',{k:'h',sh:'dk',F:6.5,d:'p',more:(W,D,F)=>{gd(fr(4.9),W*.3,10,-.6,F-.6,'gar');por(W*.5,W,0,5,F,'rDark',3,{});stp(W*.75,6,F,0,'bk')}}));
+ H('220','Red brick Georgian with black shutters, pedimented dormers and a balcony over a columned door',mk('brickr','rGrey',{sh:'dk',six:1,d:'p',chm:'brickr',dm:(a,L)=>[[a+L*.2,1,'g'],[a+L*.8,1,'g']],more:(W,D,F,e,r)=>{balc(W,F,W*.36,W*.64);cg(W*.5,W*.3,4.6,8,e,e+5,'trim','rGrey',{});stp(W*.5,8,F,0,'bk')}}));
+ H('230','White house on a terrace, with the garage underneath',mk('cwh','rDark',{F:7,d:'f',six:1,more:(W,D,F)=>gd(fr(4.9),W*.26,10,-.6,F-.8,'gar')}));
+ H('234','Dark shingle upper floor jutting over red brick, with cream shutters',mk('dkbr','rDark',{lw:'brickr',sh:'cream',d:'s',k:'h',more:(W,D,F)=>pent(0,W,5,F+8.4,1.6,'rDark',1)}));
+ H('240','Pale yellow clapboard colonial with dark green shutters and a red door',mk('pyel','rDark',{sh:'grn',six:1,d:'g',dc:'redw'}));
+ H('248','White clapboard house with dark shutters, behind trees',mk('cwh','rDark',{sh:'dk',six:1,d:'h'}));
+ H('260','Long pale yellow colonial with dormers, dark shutters and a gray roof',mk('pyel','rGrey',{sh:'dk',six:1,d:'p',dm:(a,L)=>[[a+L*.2,1,'g'],[a+L*.5,1,'g'],[a+L*.8,1,'g']],more:(W,D,F)=>{por(W*.36,W*.64,0,5,F,'rGrey',3,{});stp(W*.5,6,F,0,'bk')}}));
+ H('302','House on the East Drive corner',hidden('cream','rBrown','h'));
+ H('310','Gray-blue shingle house with white trim under a hip roof',mk('gbsh','rGrey',{k:'h',d:'h',six:1}));
+ H('316','House behind a row of tall evergreens',hidden('cwh','rGrey'));
+ H('320','Cream Dutch colonial with black shutters and a brick chimney',mk('cream','rDark',{k:'d',sh:'dk',six:1,d:'h',chm:'brick'}));
+ H('326','White colonial with dark shutters and a brick chimney, among tall trees',mk('cwh','rDark',{sh:'dk',six:1,d:'h',chm:'brick'}));
+ H('336','Charcoal shingle cottage with a steep gabled entry, a white door and a brick chimney',(W,D,h)=>{const F=2.2;hs({x:[0,W],b:[5,D],F,e:10.5,r:22,w:'char',rf:'rDark',up:[],dn:[[W*.68,3,2.6]],door:[W*.95,'panel','f','trim'],dm:[],ch:[[W*.2,D*.45,'brick']],ns:1});cg(W*.3,W*.3,0,D*.4,9.5,21,'char','rDark',{});door(fr(0),W*.3,F,'trim',{l:'half'});cg(W*.3,6,-.4,.2,F+7.6,F+9.6,'trim','rDark',{});stp(W*.3,5,F,0,'bk')});
+ }
+ { // ---------------- Ridge Road
+ const H=STREET('Ridge Road','RG');
+ H('111','White clapboard house with a big brick chimney and an upstairs balcony',mk('cwh','rGrey',{six:1,d:'p',chm:'brick',chL:1,more:(W,D,F)=>{balc(W,F,W*.55,W-2);stp(W*.5,6,F,0,'bk')}}));
+ H('117','Tudor: brick below, half-timbering above, with a stone chimney',tudor('rBrown',{lw:'brick',chm:'stone',gc:.68,dx:.3,chL:1}));
+ H('129','Tall tan stucco house with brown trim and a porch on white columns',mk('tanst','rBrown',{k:'h',t:'dkb',d:'p',dm:(a,L)=>[[a+L*.5,2,'g']],more:(W,D,F,e,r)=>{cg(W*.72,W*.36,3,D*.5,e,r,'tanst','rBrown',{});win(fr(3),W*.72,e-5.6,2.6,4.6,{n:2,g:2});por(0,W*.62,0,8,F,'rBrown',5,{gap:[W*.26,W*.4]});stp(W*.33,8,F,0,'conc')}}));
+ H('141','White clapboard house with green shutters and a balcony over its columned porch',mk('cwh','rDark',{sh:'grn',six:1,d:'p',chm:'brick',more:(W,D,F)=>{balc(W,F,W*.3,W*.7);stp(W*.5,7,F,0,'bk')}}));
+ H('203','Red brick colonial behind evergreens',mk('brickr','rDark',{sh:'trim',six:1,d:'g',chm:'brickr'}));
+ H('211','Red brick house with a white balcony porch and twin front steps',mk('brickr','rDark',{k:'h',d:'p',F:4.5,chm:'brickr',more:(W,D,F)=>{balc(W,F,W*.05,W*.6);stp(W*.2,6,F,0,'bk','iron');stp(W*.48,6,F,0,'bk','iron')}}));
+ H('217','Painted pale brick house with blue-trimmed windows',mk('wbk','rGrey',{t:'gblue',six:1,d:'f',chm:'wbk'}));
+ H('223','Red brick house behind a red fence',mk('brickr','rDark',{d:'f',chm:'brickr'}));
+ H('235','Yellow clapboard house with gray shutters and a red-brown roof',mk('yelw','rBrown',{sh:'gray',six:1,d:'h',dm:(a,L)=>[[a+L*.5,1,'g']]}));
+ H('249','Cream stucco cottage with a steep front gable, an arched door and a brick chimney',(W,D,h)=>{const F=2.4;hs({x:[0,W],b:[8,D],F,e:13,r:27,w:'cream',rf:'rBrown',t:'dk',g:3,up:[],dn:[[W*.72,3,2.3]],door:[W*.9,'panel','f','dk'],dm:[[W*.72,2,'g']],ch:[[W*.44,D*.4,'brick']],ns:1});cg(W*.24,W*.4,0,D*.6,13,31,'cream','rBrown',{tr:'dk'});door(fr(0),W*.24,F,'cedar',{l:'arch',t:'dk'});for(const q of[-1,1])win(fr(0),W*.24+q*4.6,F+1.6,1.3,4.2,{g:1,t:'dk'});win(fr(0),W*.24,F+11,2.4,4.6,{n:2,g:3,t:'dk'});win(fr(0),W*.24,F+19.5,2,3.6,{g:2,t:'dk'});stp(W*.24,6,F,0,'bk')});
+ H('261','White clapboard house with dark shutters, a glazed sun room and a slate roof',mk('cwh','slate',{sh:'dk',six:1,x1:11,d:'h',chL:1,more:(W,D,F)=>sunp(W-11,W,8,D-8,F,'cwh','slate',{})}));
+ H('267','Red brick colonial with white shutters and a white doorway',mk('brickr','rGrey',{sh:'trim',six:1,d:'g',chm:'brickr',more:(W,D,F)=>pent(W*.08,W*.36,5,F+7.8,1.6,'rGrey',1.2)}));
+ H('307','Cream stucco house under a big sweeping roof that comes down low at the front',(W,D,h)=>{const F=2.4;hs({x:[0,W],b:[14,D],F,e:17,r:26,w:'cream',rf:'slate',t:'dk',g:2,up:[[W*.75,2]],dn:[],door:[W*.9,'panel','f','dk'],dm:[],ch:[[W+1.4,D*.5,'brick']],ns:1});bx('cream',0,W*.62,-8,F+8,3,14.2);solid(0,W*.62,3,14);face('slate',V(-1.5,F+7.6,-1.5),V(W*.62+1,F+7.6,-1.5),V(W*.62+1,19.5,-15),V(-1.5,19.5,-15));win(fr(3),W*.2,F+2,2.6,4.6,{n:2,g:2,t:'dk'});win(fr(3),W*.46,F+2,2.6,4.6,{n:2,g:2,t:'dk'});door(fr(14),W*.72,F,'dk',{l:'half',t:'dk'});stp(W*.72,5,F,14,'stone')});
+ H('317','Tan stucco Tudor with a little hip-roofed tower and brown trim',tudor('rBrown',{m:'tanst',gm:'tanst',gc:.3,more:(W,D,F,e,r)=>{bx('tanst',W*.52,W*.74,-8,e+5,1,9);hip4('rBrown',W*.52,W*.74,1,9,e+5,6,.8);win(fr(1),W*.63,F+2,2.2,5,{g:2,t:'dk'});win(fr(1),W*.63,e-1,2,3.6,{g:2,t:'dk'})}}));
+ H('327','Gray shingle house with a brick chimney, behind spruces',mk('grsh','rDark',{six:1,d:'h',chm:'brick',chL:1}));
+ H('333','Tan clapboard colonial with a hip roof and a small portico',mk('tanst','rGrey',{k:'h',six:1,d:'g',x1:9,more:(W,D,F)=>hs({x:[W-9,W],b:[10,D-8],F,e:9.5,r:14,k:'h',w:'tanst',rf:'rGrey',ns:1,dn:[[W-4.5,2]]})}));
+ H('337','Cream clapboard house with blue shutters',mk('cream','rGrey',{sh:'gblue',six:1,d:'h'}));
+ H('343','House set back behind trees',hidden('cwh','rGrey'));
+ H('359','House far back from the road',hidden('cream','rBrown','h'));
+ H('4','White stucco house with a red hip roof and an arched doorway',mk('stuc','rtile',{k:'h',d:'a',t:'dk',chm:'stuc'}));
+ H('234-40','Dark weathered shingle house with a porch and a brick chimney',mk('dkbr','rDark',{d:'p',chm:'brick',chL:1,more:(W,D,F)=>{por(2,W*.6,0,6,F,'rDark',3,{});stp(W*.3,6,F,0,'bk')}}));
+ H('20','White stucco colonial with black shutters, an eyebrow dormer and a heavy square-columned portico',mk('stuc','rDark',{k:'h',sh:'dk',six:1,d:'p',x1:14,more:(W,D,F,e)=>{const c=(W-14)/2;for(const x of[c-4,c+4])bx('trim',x-.9,x+.9,F,F+9,.6,2.4);bx('trim',c-5.4,c+5.4,F+9,F+10.2,0,5);cg(c,11,0,5,F+10.2,F+13.4,'trim','rDark',{});stp(c,8,F,0,'bk');hs({x:[W-14,W],b:[9,D-6],F:.6,e:9.5,r:14,k:'h',w:'stuc',rf:'rDark',ns:1});gd(fr(8.9),W-7,9,-.6,7.6,'gar',{})}}));
+ H('30','White clapboard house with black shutters under a steep dark roof',mk('cwh','rDark',{sh:'dk',six:1,d:'g'}));
+ H('80','Low white house with skylights and bay windows, over a brick garage',mk('cwh','rGrey',{F:6.5,e:15.5,r:22,d:'f',more:(W,D,F)=>{low('brick',0,W*.5,5,D,F);gd(fr(4.9),W*.25,10,-.6,F-.6,'gar');for(const x of[W*.3,W*.5,W*.7])face('glass',V(x-1.4,18,-9),V(x+1.4,18,-9),V(x+1.4,20,-12.4),V(x-1.4,20,-12.4));stp(W*.62,5,F,5,'bk','iron')}}));
+ H('200','Cream house with a front porch',mk('cream','rBrown',{k:'h',d:'p',more:(W,D,F)=>{por(2,W-2,0,6,F,'rBrown',4,{gap:[W*.42,W*.58]});stp(W*.5,6,F,0,'bk')}}));
+ H('212','Black-and-white half-timbered Tudor',tudor('rDark'));
+ H('220','Tall dark brown house with pale shutters',mk('dkbr','rDark',{sh:'cream',six:1,d:'f',lw:'brown'}));
+ H('226','White clapboard house with black shutters',mk('cwh','rDark',{sh:'dk',six:1,d:'h'}));
+ H('232','Red brick colonial with a white-columned porch',mk('brickr','rDark',{six:1,d:'p',chm:'brickr',more:(W,D,F)=>{por(W*.3,W*.7,0,6,F,'rDark',3,{});stp(W*.5,6,F,0,'bk')}}));
+ H('234','Stucco house in the Tudor manner, with dark trim and steep slate roofs',tudor('slate',{m:'stuc',gm:'stuc',gc:.3,chL:1}));
+ H('236','Brown shingle house with white trim',mk('cedar','rBrown',{six:1,d:'h'}));
+ H('240','Tudor with a stone ground floor, half-timbering above, a slate roof, a tall stone chimney and a garage beneath',tudor('slate',{lw:'stone',chm:'stone',gc:.66,dx:.28,chL:1,more:(W,D,F)=>gd(fr(4.9),W*.2,9,-.8,F-.2,'gar')}));
+ H('256','Cream stucco house with a sun room at one side',mk('cream','rBrown',{six:1,d:'h',x1:10,chL:1,more:(W,D,F)=>sunp(W-10,W,8,D-8,F,'cream','rBrown',{})}));
+ H('262','Gray shingle colonial, gable to the street, with dark shutters',(W,D,h)=>{const F=2.6;hs({x:[0,W],b:[6,D],F,e:15,r:24,w:'grsh',rf:'rGrey',ns:1,ch:[[W+1.4,D*.5,'bk']]});cg(W/2,W,6,D*.5,15,24,'grsh','rGrey',{});for(const x of[W*.28,W*.72]){win(fr(6),x,F+2,2.6,4.8,{g:2,up:1,sh:'dk'});win(fr(6),x,F+10.4,2.6,4.4,{g:2,up:1,sh:'dk'})}door(fr(6),W/2,F,'trim',{l:'half'});win(fr(6),W/2,F+17.4,2,3,{g:2});stp(W/2,5,F,6,'bk')});
+ H('268','Pale gray shingle cape with dark shutters',mk('grsh','rGrey',{e:10.5,r:22,sh:'dk',six:1,d:'h'}));
+ H('306','Yellow clapboard Dutch colonial with green trim and a balcony over its porch',mk('pyel','rGrey',{k:'d',t:'grn',six:1,d:'p',x1:10,more:(W,D,F)=>{por(W-10,W,6,D*.6,F,null,2,{flat:1,deckRail:1});stp(W*.5,6,F,0,'bk')}}));
+ H('330','Cream stucco cottage with a steep gable, above its garage',(W,D,h)=>{const F=7;hs({x:[0,W],b:[6,D],F,e:F+8.5,r:F+17,w:'cream',rf:'rDark',t:'dk',ns:1,ch:[]});cg(W*.42,W*.6,3,D*.5,F+8.5,F+19,'cream','rDark',{tr:'dk'});win(fr(3),W*.3,F+2,2.4,4.4,{n:2,g:2,t:'dk'});door(fr(3),W*.54,F,'cedar',{l:'half',t:'dk'});win(fr(3),W*.42,F+11,2,3.6,{g:2,t:'dk'});gd(fr(5.9),W*.84,8,-.6,F-.8,'gar');stp(W*.54,6,F,3,'bk')});
+ H('340','House behind trees',hidden('cwh'));
+ H('344','Low house behind a big tree',hidden('cream','rBrown','h'));
+ H('350','Red brick colonial with white shutters under a gray hip roof',mk('brickr','rGrey',{k:'h',sh:'trim',six:1,d:'g',chm:'brickr'}));
+ }
+})();
