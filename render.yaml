@@ -3,11 +3,11 @@ services:
   - type: web
     name: meta-manor
     runtime: node
-    plan: starter
+    plan: 0.5c-512mb
     buildCommand: npm install
     startCommand: node server.js
     healthCheckPath: /healthz
-    autoDeploy: true
+    autoDeployTrigger: commit
     envVars:
       - key: DATA_DIR
         value: /var/data
