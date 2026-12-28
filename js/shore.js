@@ -174,6 +174,22 @@ function shoreRoad(){
  const wl=[];for(let i=1;i<SH.shore.length;i++){const[a,b]=[SH.shore[i-1],SH.shore[i]],near=DOCK.near(...a)||DOCK.near(...b),n=near?12:1;for(let k=0;k<n;k++){const p=[a[0]+(b[0]-a[0])*k/n,a[1]+(b[1]-a[1])*k/n],q=[a[0]+(b[0]-a[0])*(k+1)/n,a[1]+(b[1]-a[1])*(k+1)/n];if(!(near&&inP(SH.dock,(p[0]+q[0])/2,(p[1]+q[1])/2)))wl.push([p,q])}}for(const[A,B]of wl){face('stone',V(A[0]-.6,-3,-A[1]),V(B[0]-.6,-3,-B[1]),V(B[0]-.6,7.7,-B[1]),V(A[0]-.6,7.7,-A[1]));face('conc',V(A[0]-.8,7.7,-A[1]),V(B[0]-.8,7.7,-B[1]),V(B[0]+1.6,7.7,-B[1]),V(A[0]+1.6,7.7,-A[1]));face('stone',V(A[0]+1.6,4,-A[1]),V(B[0]+1.6,4,-B[1]),V(B[0]+1.6,7.7,-B[1]),V(A[0]+1.6,7.7,-A[1]))}
  });
  prop(478,97,()=>{const h=HS.at(-1),[a,b]=ax(h,2,-80);for(const s of[-1,1])limb('trim',V(a+s*1.84,gy(a,b)-1,-b+s*3.9),V(a+s*1.84,gy(a,b)+4.6,-b+s*3.9),.3,.3,6);const[p,q]=offRoad(...offPath(...ax(h,48,-30),8),8);limb('trim',V(p,gy(p,q)-1,-q),V(p,gy(p,q)+44,-q),.35,.15,8)});
+ // Tito's Corner: an open tent on the shore lawn across from 402 and 406, a long picnic table for ten under it, and its sign
+ {const C=[-184,376],an=1.326,cs=Math.cos(an),sn=Math.sin(an),W=(x,z)=>[C[0]+cs*x+sn*z,C[1]+sn*x-cs*z];mat('tentw','#f3f0e6');mat('tentp','#e4e0d4');mat('picnic','#9a6b45',tC);
+  prop(C[0],C[1],()=>{const g=gy(...C),S=T;T=new THREE.Matrix4().makeRotationY(an).setPosition(C[0],g,-C[1]);const L=15,B=10,e=8.2,r=13.2;
+   // six poles, the eave frame, and a hipped canvas roof with a scalloped edge
+   for(const x of[-L,0,L])for(const z of[-B,B]){box('tentp',x-.14,x+.14,-.6,e,z-.14,z+.14);box('tentp',x-.5,x+.5,0,.12,z-.5,z+.5)}
+   for(const z of[-B,B])box('tentp',-L,L,e-.12,e+.08,z-.08,z+.08);for(const x of[-L,L])box('tentp',x-.08,x+.08,e-.12,e+.08,-B,B);
+   const v=(x,y,z)=>V(x,y,z),o=.9,R=5;face('tentw',v(-L-o,e,B+o),v(L+o,e,B+o),v(R,r,0),v(-R,r,0));face('tentw',v(L+o,e,-B-o),v(-L-o,e,-B-o),v(-R,r,0),v(R,r,0));face('tentw',v(-L-o,e,-B-o),v(-L-o,e,B+o),v(-R,r,0));face('tentw',v(L+o,e,B+o),v(L+o,e,-B-o),v(R,r,0));
+   for(const z of[-B-o,B+o])for(let x=-L-o;x<L+o-.1;x+=2.1){const x1=Math.min(L+o,x+2.1);face('tentw',v(x,e,z),v(x1,e,z),v(x1,e-.75,z),v((x+x1)/2,e-1.15,z),v(x,e-.75,z))}
+   for(const x of[-L-o,L+o])for(let z=-B-o;z<B+o-.1;z+=2.18){const z1=Math.min(B+o,z+2.18);face('tentw',v(x,e,z),v(x,e,z1),v(x,e-.75,z1),v(x,e-1.15,(z+z1)/2),v(x,e-.75,z))}
+   box('tentp',-.1,.1,e,r,-.1,.1);
+   // one long picnic table, five a side
+   const tl=7.6;box('picnic',-tl,tl,2.42,2.58,-1.45,1.45);for(const z of[-2.45,2.45])box('picnic',-tl,tl,1.38,1.5,z-.5,z+.5);for(const x of[-tl+1.2,0,tl-1.2]){box('picnic',x-.1,x+.1,1.2,1.32,-2.95,2.95);for(const s of[-1,1]){limb('picnic',v(x,0,s*2.5),v(x,2.42,s*.9),.11,.11,4);box('picnic',x-.09,x+.09,0,1.38,s*2.45-.09,s*2.45+.09)}}
+   blk({x:C[0],y:C[1],a:an,x0:-tl,x1:tl,b0:-3,b1:3,top:g+2.6});
+   // the sign, on two posts at the road end of the tent
+   for(const x of[-3.4,3.4])box('picnic',x-.16,x+.16,-.6,6.4,B+3.84,B+4.16);box('picnic',-3.7,3.7,3.9,6.3,B+3.9,B+4.1);T=S;
+   if(!SH.tito){const c=document.createElement('canvas');c.width=768;c.height=256;const k=c.getContext('2d');k.fillStyle='#1f4a36';k.fillRect(0,0,768,256);k.strokeStyle='#e9c46a';k.lineWidth=10;k.strokeRect(12,12,744,232);k.fillStyle='#fffbe8';k.textAlign='center';k.textBaseline='middle';k.font='italic 700 118px Georgia,serif';k.fillText('Tito’s Corner',384,134,700);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;const m=new THREE.MeshBasicMaterial({map:t,toneMapped:false});SH.tito=[];for(const s of[1,-1]){const q=W(0,B+4+s*.12),p=new THREE.Mesh(new THREE.PlaneGeometry(7,2.2),m);p.position.set(q[0],g+5.1,-q[1]);p.rotation.y=an+(s>0?0:Math.PI);sc.add(p);SH.tito.push(p)}}})}
  SH.sign=(()=>{const h=HS.at(-1);return ax(h,2,-80)})();
 }
 shoreRoad();
