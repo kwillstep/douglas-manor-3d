@@ -10,7 +10,7 @@ function homeInvite(){const b=openSheet('invite','Invite a friend');b.append(el(
  if(navigator.share){const sh=el('button','go','Share…');sh.onclick=()=>{navigator.share({title:'Meta Manor',text:`Come and play Meta Manor with me${ME.p?' — I am '+ME.p.handle+' in the game':''}.`,url:HOME.url}).catch(()=>{nt.textContent='Sharing is not available here. Copy the link instead.'})};b.append(sh)}
  b.append(el('p','s','Players are told apart by their Claude sign-in, so there is no password. For a friend\'s player, scores and live play to be saved and shared, they need to be signed in to Claude and to have been added to this page by its owner. Without that they can still look round and play on their own device.'))}
 $('hsu').onclick=()=>{if(ME.p){say(`You already have a player here: ${ME.p.handle}. Tap Log in.`,3500);return}HOME.go=true;signUp(true)};
-$('hli').onclick=()=>{if(ME.p){HOME.go=true;homeClose();return}say(HOME.ready?'No player was found for you yet. Tap Sign up to make one.':'Still looking for your player. Try again in a moment.',3800)};
+$('hli').onclick=()=>{if(ME.p){HOME.go=true;homeClose();return}if(window.MANOR_AUTH&&HOME.ready)return logIn();say(HOME.ready?'No player was found for you yet. Tap Sign up to make one.':'Still looking for your player. Try again in a moment.',3800)};
 $('hin').onclick=homeInvite;
 // ---- just exploring: no sign-up, dropped in front of the club, with a bike rack by the way in to the leaderboards ----
 $('hex').onclick=()=>{HOME.guest=true;closeSheet();homeClose(true)};

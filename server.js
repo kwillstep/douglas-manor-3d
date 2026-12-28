@@ -49,6 +49,36 @@ function today() {
   return d;
 }
 
+// ---------- passwords: optional, so one player can be used on several devices ----------
+// Only a salted scrypt hash is kept. A device that has logged in holds a random link key; the server keeps that key's hash.
+const authDb = keep('admin/auth', {}), links = keep('admin/links', {}), fails = new Map();
+const sha = s => crypto.createHash('sha256').update(s).digest('hex');
+const hashPw = (pw, salt) => new Promise((ok, no) => crypto.scrypt(pw, salt, 32, (e, k) => e ? no(e) : ok(k.toString('hex'))));
+const okPw = p => typeof p === 'string' && p.length >= 6 && p.length <= 64;
+async function setPw(uid, pw) { const salt = crypto.randomBytes(16).toString('hex'); authDb[uid] = { salt, hash: await hashPw(pw, salt) }; dirty = true; }
+const unlink = uid => { for (const k in links) if (links[k] === uid) delete links[k]; dirty = true; for (const o of clients) if (o.linked && o.uid === uid) o.ws.close(); };
+function auth(c, m) {
+  if (typeof m.i !== 'number') return;
+  const r = o => send(c, { t: 'r', i: m.i, ...o });
+  if (m.op === 'state') return r({ data: { has: !!authDb[c.uid], linked: !!c.linked } });
+  if (m.op === 'set') { if (!okPw(m.pw)) return r({ err: 'invalid_argument' }); return setPw(c.uid, m.pw).then(() => r({ data: true }), () => r({ err: 'internal' })); }
+  if (m.op === 'logout') { if (typeof m.link === 'string') { delete links[sha(m.link)]; dirty = true; } return r({ data: true }); }
+  if (m.op === 'login') {
+    const low = String(m.h || '').trim().toLowerCase().replace(/\s+/g, '_'), now = Date.now(), f = fails.get(low) || [0, 0];
+    if (now - (c.la || 0) < 1500 || f[1] > now) return r({ err: 'resource_exhausted' });
+    c.la = now;
+    const hd = split('handles/' + low) ? docs.get('handles/' + low) : null, uid = hd && hd.by, a = uid && authDb[uid];
+    const bad = () => { f[0]++; if (f[0] >= 8) { f[0] = 0; f[1] = now + 15 * 60000; } fails.set(low, f); if (fails.size > 5000) fails.clear(); r({ err: 'permission_denied' }); };
+    if (!a || !okPw(m.pw)) return bad();
+    return hashPw(m.pw, a.salt).then(h => {
+      if (h.length !== a.hash.length || !crypto.timingSafeEqual(Buffer.from(h), Buffer.from(a.hash))) return bad();
+      if (bans[uid]) return r({ err: 'permission_denied' });
+      fails.delete(low); const L = crypto.randomBytes(24).toString('hex'); links[sha(L)] = uid; dirty = true; r({ data: { link: L } });
+    }, () => r({ err: 'internal' }));
+  }
+  r({ err: 'invalid_argument' });
+}
+
 // ---------- who may do what ----------
 const SEG = /^[A-Za-z0-9_-]{1,80}$/;
 const split = p => { if (typeof p !== 'string' || p.length > 200) return null; const s = p.split('/'); return s.every(x => SEG.test(x)) ? s : null; };
@@ -101,8 +131,9 @@ function handle(c, m) {
     c.uid = 'u' + crypto.createHash('sha256').update('manor:' + m.token).digest('hex').slice(0, 20);
     c.owner = !!OWNER_KEY && typeof m.owner === 'string' && m.owner.length === OWNER_KEY.length &&
       crypto.timingSafeEqual(Buffer.from(m.owner), Buffer.from(OWNER_KEY));
+    let badLink = false; if (typeof m.link === 'string') { const u = /^[a-f0-9]{48}$/.test(m.link) && links[sha(m.link)]; if (u) { c.uid = u; c.linked = true; } else badLink = true; }
     if (bans[c.uid] && !c.owner) { c.uid = null; send(c, { t: 'banned' }); return c.ws.close(); }
-    send(c, { t: 'hello', uid: c.uid, peer: c.peer, owner: c.owner, ver: VER, wipe: wipes[c.uid] || 0 });
+    send(c, { t: 'hello', uid: c.uid, peer: c.peer, owner: c.owner, ver: VER, wipe: wipes[c.uid] || 0, link: badLink ? false : undefined });
     { const d = today(); d.u[c.uid] = 1; d.pk = Math.max(d.pk, online()); stats.seen[c.uid] = Date.now(); dirty = true; }
     const up = []; for (const o of clients) if (o !== c && o.uid && o.pres !== undefined) up.push([o.peer, o.uid, o.pres]);
     if (up.length) send(c, { t: 'peers', up, gone: [] });
@@ -116,6 +147,7 @@ function handle(c, m) {
   if (m.t === 'unsub') { c.subs.delete(m.s); return; }
   if (m.t === 'ev') { const now = Date.now(); if (typeof m.k === 'string' && /^[a-z]{1,12}$/.test(m.k) && now - (c.ev || 0) > 3000) { c.ev = now; const d = today(); d.g[m.k] = (d.g[m.k] || 0) + 1; ((d.gu ??= {})[m.k] ??= {})[c.uid] = 1; (stats.tot ??= {})[m.k] = (stats.tot[m.k] || 0) + 1; dirty = true; } return; }
   if (m.t === 'adm') return admin(c, m);
+  if (m.t === 'auth') return auth(c, m);
   const s = split(m.p);
   if (m.t === 'sub') {
     if (typeof m.s !== 'number' || c.subs.size >= MAX_SUBS) return;
@@ -173,7 +205,7 @@ function admin(c, m) {
     const who = {}; for (const k of Object.keys(stats.days).sort().slice(-14)) for (const [g, us] of Object.entries(stats.days[k].gu || {})) for (const u in us) (who[g] ??= new Set()).add(u);
     return r({ data: { online: on.size, signups: cardIds().length, days, tot: stats.tot || {}, who: Object.fromEntries(Object.entries(who).map(([g, s]) => [g, s.size])), ver: VER, start: START, mb: Math.round(process.memoryUsage().rss / 1048576), bans: Object.keys(bans).length } });
   }
-  if (m.op === 'players') return r({ data: cardIds().map(id => { const v = docs.get('cards/' + id) || {}; return { uid: id, h: String(v.h || '').slice(0, 16), seen: stats.seen[id] || 0, on: on.has(id), ban: !!bans[id], tm: v.sb && v.sb.tm || 0, ps: v.sb && v.sb.ps || 0 }; }).concat(Object.keys(bans).filter(id => !docs.has('cards/' + id)).map(id => ({ uid: id, h: '(removed player)', seen: stats.seen[id] || 0, on: false, ban: true, tm: 0, ps: 0 }))) });
+  if (m.op === 'players') return r({ data: cardIds().map(id => { const v = docs.get('cards/' + id) || {}; return { uid: id, pw: !!authDb[id], h: String(v.h || '').slice(0, 16), seen: stats.seen[id] || 0, on: on.has(id), ban: !!bans[id], tm: v.sb && v.sb.tm || 0, ps: v.sb && v.sb.ps || 0 }; }).concat(Object.keys(bans).filter(id => !docs.has('cards/' + id)).map(id => ({ uid: id, h: '(removed player)', seen: stats.seen[id] || 0, on: false, ban: true, tm: 0, ps: 0 }))) });
   if (m.op === 'note') { for (const o of clients) if (o.uid && o !== c) send(o, { t: 'note' }); return r({ data: on.size - 1 }); }
   if (m.op === 'handle') { const p = 'handles/' + String(m.name || '').toLowerCase().replace(/ /g, '_'); if (!split(p)) return r({ err: 'invalid_argument' }); const had = docs.has(p); if (had) put(p, undefined); return r({ data: had }); }
   if (m.op === 'reset') {
@@ -186,10 +218,11 @@ function admin(c, m) {
   }
   if (m.op === 'season') { const t = Date.now(); let n = 0; for (const id of cardIds()) { const v = docs.get('cards/' + id); if (v && v.sb && v.sb.tm) { both(id, x => { if (x.sb && typeof x.sb === 'object') { x.sb.ss = t; x.sb.t = t; } }); n++; } } return r({ data: n }); }
   if (!uid) return r({ err: 'invalid_argument' });
+  if (m.op === 'pwset') { if (!okPw(m.pw)) return r({ err: 'invalid_argument' }); unlink(uid); return setPw(uid, m.pw).then(() => r({ data: true }), () => r({ err: 'internal' })); }
   if (m.op === 'ban') { if (m.on) { bans[uid] = Date.now(); for (const o of clients) if (o.uid === uid && !o.owner) { send(o, { t: 'banned' }); o.ws.close(); } } else delete bans[uid]; dirty = true; return r({ data: !!m.on }); }
   if (m.op === 'remove') {
     for (const k of [...docs.keys()]) { if (k === 'cards/' + uid || k === 'ideas/' + uid || k.startsWith('data/users/' + uid + '/')) put(k, undefined); else if (k.startsWith('handles/')) { const v = docs.get(k); if (v && v.by === uid) put(k, undefined); } }
-    wipe(uid); return r({ data: true });
+    delete authDb[uid]; unlink(uid); wipe(uid); return r({ data: true });
   }
   if (m.op === 'sbset') {
     const tm = m.tm | 0, ps = m.ps | 0; if (tm < 0 || tm > 6 || ps < 0 || ps > 7) return r({ err: 'invalid_argument' });
