@@ -16,7 +16,7 @@ const ROOT = __dirname;
 const DATA_DIR = process.env.DATA_DIR || path.join(ROOT, 'data');
 const DATA_FILE = path.join(DATA_DIR, 'manor.json');
 const OWNER_KEY = process.env.OWNER_KEY || '';
-const MAX_DOC = 64 * 1024, MAX_PRES = 4 * 1024, MAX_MSG = 96 * 1024, MAX_SUBS = 64, MAX_PEERS = 200;
+const MAX_DOC = 64 * 1024, MAX_PRES = 16 * 1024, MAX_MSG = 96 * 1024, MAX_SUBS = 64, MAX_PEERS = 200;
 
 // ---------- saved data ----------
 fs.mkdirSync(DATA_DIR, { recursive: true });
