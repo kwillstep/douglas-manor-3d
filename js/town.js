@@ -14,6 +14,8 @@ const ax=(h,x,b)=>[h.x+Math.cos(h.a)*x-Math.sin(h.a)*b,h.y+Math.sin(h.a)*x+Math.
 const roadX=y=>lerpAt(SRP,y);
 const nearRoad=(x,y,r=1e9)=>{let b=[r];const seen=new Set();for(let i=-1;i<2;i++)for(let j=-1;j<2;j++)for(const s of roadCells.get((Math.floor(x/200)+i)+','+(Math.floor(y/200)+j))||[]){if(seen.has(s))continue;seen.add(s);const[a,c,d,e,w,n]=s,l=(d-a)**2+(e-c)**2,t=l?clamp(((x-a)*(d-a)+(y-c)*(e-c))/l,0,1):0,X=a+t*(d-a),Y=c+t*(e-c),q=Math.hypot(x-X,y-Y);if(q<b[0])b=[q,X,Y,w,n]}return b};
 
+// move a spot straight away from the nearest street until it is m feet clear of the pavement
+const offRoad=(x,y,m)=>{for(let k=0;k<4;k++){const q=nearRoad(x,y,200),need=(q[3]||22)/2+m;if(q[1]==null||q[0]>=need)break;let dx=x-q[1],dy=y-q[2],d=Math.hypot(dx,dy);if(d<.01){dx=1;dy=0;d=1}x=q[1]+dx/d*(need+.2);y=q[2]+dy/d*(need+.2)}return[x,y]};
 // ---- terrain: a coarse grid worked out ahead of time, shaped at the shore ----
 const TC=25,TNX=Math.ceil((X1-X0)/TC)+2,TNY=Math.ceil((Y1-Y0)/TC)+2;let TERR=null;
 const decode=()=>{const b=atob(TERRAIN),n=b.length/2;TERR=new Float32Array(n);for(let i=0;i<n;i++)TERR[i]=(b.charCodeAt(2*i)|b.charCodeAt(2*i+1)<<8)/100-20};
@@ -68,11 +70,13 @@ function setup(){WEST=L2(CITY.west);LAND=[...WEST,...L2(CITY.south),...L2(CITY.e
  const plant=(x,y,gap,h,r,ev,edge)=>{if(inP(CLUB.area,x,y)||MEM.on(x,y)||DOCK.near(x,y)||RAIL.near(x,y)||BEECH.near(x,y))return 0;if(!inLand(x,y)||x<lerpAt(WEST,y)+9&&y>-1047)return 0;const q0=nearRoad(x,y,200);if(q0[0]<(q0[3]||22)/2+edge)return 0;if(around(put,x,y,o=>Math.hypot(o[0]-x,o[1]-y)<gap))return 0;if(around(hb,x,y,h=>{const dx=x-h.x,dy=y-h.y,c=Math.cos(h.a),s=Math.sin(h.a),u=dx*c+dy*s,b=-dx*s+dy*c;return u>-7&&u<h.W+7&&b>-9&&b<h.D+7}))return 0;if(eyes.some(h=>Math.abs(h.c[0]-x)<140&&Math.abs(h.c[1]-y)<140&&segD([h.e,h.c],x,y)<(edge>5?19:13)))return 0;if(x>2010&&y<-1560&&y>-1880)return 0;if(segD([[-100,560],[-150,557]],x,y)<14||FENCE.some(z=>Math.abs(z[0]-x)<14&&Math.abs(z[1]-y)<14&&segD([[z[0],z[1]],[z[2],z[3]]],x,y)<3))return 0;for(const[c,w,l]of PATHS)if(Math.abs(l[0][0]-x)<130&&Math.abs(l[0][1]-y)<130&&segD(l,x,y)<w/2+1.6)return 0;
   G2(put,q(x,y)).push([x,y]);cell(x,y).trees.push([x,y,h,r,ev&&!eyes.some(h=>segD([h.e,h.c],x,y)<30),q0[0]<60?5:4]);return 1};
  // big old street trees on both sides of every road, in the strip by the curb
- for(const r of ROADS)for(let i=1;i<r.p.length;i++){const[a,b]=r.p[i-1],[c,d]=r.p[i],m=Math.hypot(c-a,d-b);for(let k=rr(4,20);k<m;k+=rr(30,44))for(const s of[-1,1]){if(R()<.14)continue;const X=a+(c-a)*k/m,Y=b+(d-b)*k/m;if((roadCells.get(Math.floor(X/200)+','+Math.floor(Y/200))||[]).some(z=>z[5]!=r.n&&segD([[z[0],z[1]],[z[2],z[3]]],X,Y)<34))continue;const o=r.w/2+2.4,x=a+(c-a)*k/m-(d-b)/m*o*s,y=b+(d-b)*k/m+(c-a)/m*o*s;plant(x,y,24,rr(52,74),rr(1.1,1.8),false,1.7)}}
+ for(const r of ROADS)for(let i=1;i<r.p.length;i++){const[a,b]=r.p[i-1],[c,d]=r.p[i],m=Math.hypot(c-a,d-b);for(let k=rr(4,20);k<m;k+=rr(30,44))for(const s of[-1,1]){if(R()<.14)continue;const X=a+(c-a)*k/m,Y=b+(d-b)*k/m;if((roadCells.get(Math.floor(X/200)+','+Math.floor(Y/200))||[]).some(z=>z[5]!=r.n&&segD([[z[0],z[1]],[z[2],z[3]]],X,Y)<34))continue;const o=r.w/2+7,x=a+(c-a)*k/m-(d-b)/m*o*s,y=b+(d-b)*k/m+(c-a)/m*o*s;plant(x,y,24,rr(52,74),rr(1.1,1.8),false,5.5)}}
  // then yards and gardens
  for(let i=0,n=0;i<16000&&n<1900;i++)n+=plant(rr(-230,2560),rr(-2120,2340),25,rr(34,62),rr(.7,1.5),R()<.24,9.4)
  // and south of Cherry Street, down to the station: thick woods by the marsh to the west, yards up the hill
  for(let i=0,n=0;i<9000&&n<620;i++){const x=rr(-300,2620),y=rr(-3320,-2120);if(x<520||R()<.5)n+=plant(x,y,25,rr(34,62),rr(.7,1.5),R()<.2,9.4)}
+ // trees set out by hand (club, dock, field) are nudged back if they ended up at the very edge of a street
+ for(const c of cells.values())for(const t of c.trees){const q=nearRoad(t[0],t[1],60);if(q[1]!=null&&q[0]<(q[3]||22)/2+5){const[x,y]=offRoad(t[0],t[1],5.5);t[0]=x;t[1]=y}}
 }
 
 // ---- detail cells, built a few milliseconds at a time ----
