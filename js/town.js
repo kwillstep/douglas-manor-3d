@@ -21,7 +21,7 @@ const offPath=(x,y,m)=>{for(let k=0;k<4;k++){let b=null;for(const[,w,l]of PATHS)
 // ---- terrain: a coarse grid worked out ahead of time, shaped at the shore ----
 const TC=25,TNX=Math.ceil((X1-X0)/TC)+2,TNY=Math.ceil((Y1-Y0)/TC)+2;let TERR=null;
 const decode=()=>{const b=atob(TERRAIN),n=b.length/2;TERR=new Float32Array(n);for(let i=0;i<n;i++)TERR[i]=(b.charCodeAt(2*i)|b.charCodeAt(2*i+1)<<8)/100-20};
-function makeTerrain(){const pts=[];for(const h of ITEMS){if(h.id[0]=='C')continue;for(const[f,g]of[[.15,.1],[.85,.1],[.5,.5],[.15,.9],[.85,.9]])pts.push([...ax(h,h.W*f,h.D*g),h.g])}
+function makeTerrain(){const pts=[];for(const h of ITEMS){if(h.id[0]=='C'&&h.x>1950)continue;for(const[f,g]of[[.15,.1],[.85,.1],[.5,.5],[.15,.9],[.85,.9]])pts.push([...ax(h,h.W*f,h.D*g),h.g])}
  const lev=[[21,2331],[20,2200],[19,2050],[17.5,1850],[17,1700],[16.5,1500],[17,1300],[17,1077],[15,812],[12,560],[12,440],[12,300],[11,189],[11,83],[11.5,-18],[13,-105],[15,-218],[18,-331],[21.5,-457],[23.5,-570],[26.5,-720],[28,-779]];
  for(let i=1;i<SRP.length;i++){const n=Math.ceil(Math.hypot(SRP[i][0]-SRP[i-1][0],SRP[i][1]-SRP[i-1][1])/35);for(let k=0;k<n;k++){const y=SRP[i-1][1]+(SRP[i][1]-SRP[i-1][1])*k/n;pts.push([SRP[i-1][0]+(SRP[i][0]-SRP[i-1][0])*k/n,y,lerpAt(lev,y)])}}
  for(let u=-190;u<=240;u+=20)for(let v=-100;v<=130;v+=20)pts.push([...CW(u,v),gyCherry(u,v)+30]);
@@ -30,7 +30,12 @@ function makeTerrain(){const pts=[];for(const h of ITEMS){if(h.id[0]=='C')contin
 const coarse=(x,y)=>{const a=clamp((x-X0)/TC,0,TNX-1.001),b=clamp((y-Y0)/TC,0,TNY-1.001),i=a|0,j=b|0,f=a-i,g=b-j,q=j*TNX+i;return(TERR[q]*(1-f)+TERR[q+1]*f)*(1-g)+(TERR[q+TNX]*(1-f)+TERR[q+TNX+1]*f)*g};
 const inLand=(x,y)=>inP(LAND,x,y),onDock=(x,y)=>x<-150&&x>-393&&y>541&&y<589&&inP(SH.dock,x,y),// the two gangways and the floats they lead down to: walkable, with their own heights
 floatH=(x,y)=>{if(x>-395||x<-360){}if(x>-372.4&&x<-363.6&&y>462&&y<508.4)return 2.05;if(x>-388.4&&x<-377.6&&y>623.6&&y<668)return 2.05;for(const[a,b]of[[[-376,542],[-368,508]],[[-380,588],[-383,624]]]){const dx=b[0]-a[0],dy=b[1]-a[1],L=dx*dx+dy*dy,t=((x-a[0])*dx+(y-a[1])*dy)/L;if(t>-.03&&t<1.03&&Math.hypot(x-a[0]-dx*t,y-a[1]-dy*t)<1.75)return 7.3-5.1*clamp(t,0,1)}return null},nearDock=(x,y)=>x<-136&&x>-200&&y>526&&y<604&&segD([...SH.dock,SH.dock[0]],x,y)<13;
-function rawH(x,y){if(!inLand(x,y))return MARSH.some(m=>inP(m,x,y))?1.5:-4;
+// a drive that runs down to a garage under the house: [house id, centre x, width, b at the garage door, b where the drive is back at grade, depth at the door]
+const DIPS=[['C30',43.5,12,14,-30,7.6]];
+function dipAt(x,y){let m=0;for(const q of DIPS){const h=q.h||(q.h=ITEMS.find(i=>i.id==q[0]));if(!h)continue;const dx=x-h.x,dy=y-h.y;if(dx*dx+dy*dy>14400)continue;const C=Math.cos(h.a),S=Math.sin(h.a),u=dx*C+dy*S,b=-dx*S+dy*C,[,c,w,b0,b1,d]=q,
+  side=1-sm((Math.abs(u-c)-w/2-2)/9),along=b<b0?clamp((b-b1)/(b0-b1),0,1):1-sm((b-b0-3)/9);m=Math.max(m,d*side*along)}return m}
+function rawH(x,y){return rawH0(x,y)-dipAt(x,y)}
+function rawH0(x,y){if(!inLand(x,y))return MARSH.some(m=>inP(m,x,y))?1.5:-4;
  if(y>-1047&&y<2384){const rx=roadX(y)-11,xs=lerpAt(WEST,y);if(x<rx){const h=coarse(Math.max(x,rx+11),y);return onDock(x,y)?6.3:nearDock(x,y)?7.16:7+(h-7)*sm((x-xs)/Math.max(6,rx-xs))}}
  let h=CLUB.ground(x,y,coarse(x,y));if(x>1000||y<-1000){const d=segD(REST,x,y);if(d<45)h=2.4+(h-2.4)*sm(d/45);h=MEM.ground(x,y,h)}
  if(x>1950&&y<-1500){const[u,v]=CU(x,y),e=Math.min(u+190,238-u,v+108,136-v);if(e>0){const w=sm(e/24);h=h*(1-w)+(gyCherry(u,v)+30)*w}}return BEECH.ground(x,y,RAIL.ground(x,y,h))}
@@ -85,7 +90,7 @@ function setup(){WEST=L2(CITY.west);LAND=[...WEST,...L2(CITY.south),...L2(CITY.e
 // ---- detail cells, built a few milliseconds at a time ----
 const hash=k=>{let h=7;for(const c of k)h=(h*31+c.charCodeAt(0))%2147483646;return h+1};
 function* buildCell(c){const g={};c.bl=[];c.hc=[...(c.hs||[])];const run=f=>{const s=[G,seed,curBL,T];G=g;curBL=c.bl;T=new THREE.Matrix4();seed=c.sd;try{f()}finally{c.sd=seed;[G,seed,curBL,T]=s}};c.sd=hash(c.k);
- for(const h of c.items){run(()=>{let b=h.base;if(b==null){let lo=1e9;for(const f of[0,.5,1])for(const e of[0,.5,1])lo=Math.min(lo,gy(...ax(h,h.W*f,h.D*e)));b=Math.max(lo+h.min,h.g+h.lift)}h.by=b;CURH=h;for(const q of h.bl)c.bl.push({x:h.x,y:h.y,a:h.a,x0:q[0],x1:q[1],b0:q[2],b1:q[3],top:b+(h.h||24)*.85,b:b});T=new THREE.Matrix4().makeRotationY(h.a).setPosition(h.x,b,-h.y);h.fn(h.W,h.D)});yield;
+ for(const h of c.items){run(()=>{let b=h.base;if(b==null){let lo=1e9;for(const f of[0,.5,1])for(const e of[0,.5,1]){const p=ax(h,h.W*f,h.D*e);lo=Math.min(lo,gy(...p)+dipAt(...p))}b=Math.max(lo+h.min,h.g+h.lift)}h.by=b;CURH=h;for(const q of h.bl)c.bl.push({x:h.x,y:h.y,a:h.a,x0:q[0],x1:q[1],b0:q[2],b1:q[3],top:b+(h.h||24)*.85,b:b});T=new THREE.Matrix4().makeRotationY(h.a).setPosition(h.x,b,-h.y);h.fn(h.W,h.D)});yield;
   if(h.det&&h.id[0]!='C')run(()=>{const clear=(a,b)=>!c.bl.some(o=>{const C=Math.cos(o.a),S=Math.sin(o.a),dx=a-o.x,dy=b-o.y,u=dx*C+dy*S,v=-dx*S+dy*C;return u>o.x0-.7&&u<o.x1+.7&&v>o.b0-.7&&v<o.b1+.7});for(let i=0;i<8;i++){const x=h.W*(i+.5)/8,[a,b]=ax(h,x,-3+rr(-.7,.5));if(Math.abs(x-h.W/2)>5&&!(h.drv||[]).some(d=>Math.abs(d[0]-x)<d[2]/2+1.4)&&clear(a,b)&&R()<.72){const z=rr(1.1,2);bush(a,b,z);const f=R();if(f<.42){const m=f<.18?'hydB':f<.3?'hydP':'hydW',y=gy(a,b)+z*.6;for(let j=0;j<(phone?5:8);j++){const q=j*2.4,u=rr(.15,.9),w=Math.sqrt(1-u*u);blob(m,a+Math.cos(q)*w*z*.98,y+u*z*.86,-b+Math.sin(q)*w*z*.98,.34,.28,.34,5)}}}}for(const[x0,x1,b,t]of h.hg||[])for(let x=x0;x<x1;x+=1.9){const[a,d]=ax(h,x,b),n=nearRoad(a,d,60);if(n[0]>(n[3]||0)/2+6.5||n[0]>59){blob('hedge',a,gy(a,d)+t*.45,-d,1.5,t*.62,1.5,7);c.hc.push([a,d,gy(a,d)+t])}}});yield}
  for(const p of c.props){run(p.fn);yield}
  for(const[x,y,h,r,s,l]of c.trees){run(()=>s?spruce(x,y,h,rr(3,9)):tree(x,y,h,r,phone?4:l));yield}
