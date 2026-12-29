@@ -33,22 +33,23 @@
  H('130','White house with a hip roof and dark shutters',mk('cwh','rGrey',{k:'h',sh:'dk',six:1,d:'f'}));
  // 132 — on the corner of Center Drive. Read from the February 2013 photos, the one date its planting lets the house show: cream clapboard under a steep slate roof whose
  // ridge runs back from Park Lane, a tall fieldstone chimney up the middle of the gable end, a lower wing toward Center Drive, and rhododendrons as high as the eaves along both streets.
- H('132','Cream clapboard house with a steep slate roof and a tall fieldstone chimney on its gable end, behind a wall of rhododendrons',(W,D)=>{const F=2.2,c=31,w=30,e=F+10.5,r=F+28,sh={sh:'dk',g:3};
+ H('132','Cream clapboard house with a steep slate roof and a tall fieldstone chimney on its gable end, behind low rhododendrons',(W,D)=>{const F=2.2,c=31,w=30,e=F+10.5,r=F+28,sh={sh:'dk',g:3};
   // planting first: rhododendrons along Park Lane and round the corner, white hydrangeas down Center Drive, a board fence at the back
-  for(let x=-30;x<W+4;x+=6.5){blob('rhod',x+rr(-1,1),3.2,37+rr(-2,2),5.6,rr(6,7.4),5.2);blob('rhod',x+3+rr(-1,1),3.6,29+rr(-2,2),4.8,rr(4.6,5.8),4.6)}
-  for(let b=-30;b<2;b+=6.5)blob('rhod',-30+rr(-1.5,1.5),3.4,-b,5,rr(5,6.4),5);
+  for(let x=-30;x<W+2;x+=5.2){if(Math.abs(x-13.5)<3.4)continue;blob('rhod',x+rr(-.6,.6),1.3,36+rr(-1,1),3.6,rr(1.9,2.4),3.2);if(Math.abs(x+2.6-13.5)>3.4)blob('rhod',x+2.6+rr(-.6,.6),1.1,31.5+rr(-1,1),3.2,rr(1.6,2),2.9)}
+  for(let b=-30;b<2;b+=6.5)blob('rhod',-30+rr(-1,1),1.3,-b,3.5,rr(1.9,2.4),3.4);
   for(let b=6;b<40;b+=4.4){const x=-31+rr(-1,1);blob('bush',x,1.5,-b,2.7,2.1,2.5);for(let i=0;i<4;i++)blob('hydW',x+rr(-2,2),rr(2.4,3.5),-b+rr(-2,2),.8,.7,.8,6)}
   bx('cedar',-33.3,-33,-3,5.6,40,D+6);for(let b=40;b<D+6;b+=7)bx('cedar',-33,-32.6,-3,5.9,b,b+.4);
   for(const x of[c-9,c+9])blob('bush',x,1.5,-2.6,2.3,1.9,2);for(const b of[20,34])blob('bush',c+w/2+2.6,1.5,-b,2.2,1.8,2.2);
   // the lower wing toward Center Drive, its ridge running into the main roof
-  hs({x:[0,22],b:[17,41],F,e:F+9.6,r:F+18,k:'g',w:'cream',rf:'slate',sh:'dk',six:1,ns:1,up:[],dn:[[4.6,1],[11.4,1]],dm:[],ch:[[6,35,'bk']]});
+  hs({x:[0,22],b:[17,41],F,e:F+9.6,r:F+18,k:'g',w:'cream',rf:'slate',sh:'dk',six:1,ns:1,up:[],dn:[[3.6,1],[8.6,1]],dm:[],ch:[[6,35,'bk']],door:[13.3,'panel','h','dk']});
   for(const b of[22,36])win(le(0),-b,F+2.2,2.6,4.8,sh);win(le(0),-29,F+11.4,2,3,{g:2});
   // the main block, gable end and stone chimney to Park Lane
   cg(c,w,6,D,e,r,'cream','slate',{});
   bx('fstone',c-3.6,c+3.6,-8,F+14,3.4,6.1);bx('fstone',c-3.1,c+3.1,F+14,F+16,3.9,6.1);bx('fstone',c-2.5,c+2.5,F+16,r+5.5,4.3,6.1);bx('fstone',c-2.8,c+2.8,r+4.9,r+5.5,4,6.4);bx('conc',c-1.6,c+1.6,r+5.5,r+6.3,4.8,5.6);
   for(const s of[-1,1]){win(fr(6),c+s*9.6,F+2.2,2.7,4.9,sh);win(fr(6),c+s*5.6,F+12.6,1.9,3.6,{g:2,sh:'dk'})}
   for(const b of[14,28,44])win(ri(c+w/2),-b,F+2.2,2.7,4.9,sh);win(le(c-w/2),-48,F+2.2,2.7,4.9,sh);win(le(c-w/2),-11,F+2.2,2.7,4.9,sh);
-  door(le(c-w/2),-45,F,'dk',{});bx('conc',c-w/2-4,c-w/2,-6,F,42.5,47.5)});
+  // the west side stands two full floors above the drive: a long shed dormer set into the roof
+  {const x1=c+w/2,y0=e+.3,y1=e+8.2;bx('cream',x1-8,x1-.5,y0-2,y1,15,45);slab('slate',V(x1-8.6,y1+1.7,-14.4),V(x1-8.6,y1+1.7,-45.6),V(x1+.3,y1,-45.6),V(x1+.3,y1,-14.4),.35,'trim');for(const b of[21,30,39])win(ri(x1-.5),-b,y0+1.6,2.5,4.2,sh)}},{w:[13.3,17],dr:[[54,24,9]]});
  H('200','Pale green clapboard house with dark green shutters and a slate hip roof',mk('sage','slate',{k:'h',sh:'grn',six:1,d:'h',more:(W,D,F)=>{for(const x of[W*.2,W*.8])pent(x-4.2,x+4.2,5,F+7.6,1.8,'rDark',1.2)}}));
  H('212','White Dutch colonial',mk('cwh','rDark',{k:'d',six:1,d:'h'}));
  H('218','Yellow clapboard colonial with black shutters and a pedimented portico',mk('yelw','rDark',{sh:'dk',six:1,d:'g',dm:(a,L)=>[[a+L*.5,1,'g']]}));
